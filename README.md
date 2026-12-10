@@ -24,7 +24,8 @@ supabase/schema.sql  ← tablas, permisos, función crear_pedido, tiempo real, f
 
 1. **Crear el proyecto en Supabase.** En supabase.com, entrá con la cuenta que vas a usar, tocá *New project*, ponele de nombre `riko-sushi`, elegí la región *South America (São Paulo)* y una contraseña de base (guardala).
 2. **Crear las tablas.** Andá a *SQL Editor* → *New query*, pegá todo `supabase/schema.sql` y tocá *Run*. Tiene que decir *Success*. Se puede correr de nuevo sin duplicar nada.
-3. **Crear el usuario del panel.** Andá a *Authentication* → *Users* → *Add user* → *Create new user*. Poné un email (por ejemplo `caja@riko.com`) y una contraseña, y marcá *Auto Confirm User*. Ese es el usuario para entrar al panel.
+3. **Versión de prueba (sin login):** corré también `supabase/modo_demo.sql` y dejá `PANEL_SIN_LOGIN: true` en `config.js`. El panel entra directo.
+   **Producción (con login):** corré `supabase/modo_produccion.sql`, poné `PANEL_SIN_LOGIN: false` y creá el usuario en *Authentication* → *Users* → *Add user* (marcando *Auto Confirm User*).
 4. **Copiar las claves.** Andá a *Project Settings* → *API* (o *Data API*). Copiá la **Project URL** y la clave **publishable** (o *anon public*). Pegalas en `config.js`, en `SUPABASE_URL` y `SUPABASE_KEY`. Esa clave es pública, puede ir en la página. **Nunca** pongas la clave *service_role* / *secret*.
 5. **Subir a Vercel o GitHub Pages** y abrir:
    - En la PC: `https://TU-SITIO/` → entrás con el usuario del paso 3.
@@ -34,7 +35,7 @@ Si `config.js` queda sin claves, las dos páginas funcionan en **modo local**: l
 
 ## Prueba con PC + celular
 
-1. En la PC abrí el panel, entrá y **tocá la pantalla una vez** (el navegador solo deja sonar después de un toque).
+1. En la PC abrí el panel y **tocá la pantalla una vez** (el navegador solo deja sonar después de un toque).
 2. En el celular abrí `tienda.html`, agregá productos, poné nombre, tu WhatsApp, dirección y aclaraciones, y tocá **Enviar pedido por WhatsApp**.
 3. En el celular se abre WhatsApp con el resumen para el número del local (`WHATSAPP_PEDIDOS` en `config.js`). Mandalo.
 4. En la PC suena el aviso y el pedido aparece en **Pendientes**.
@@ -44,7 +45,7 @@ Si `config.js` queda sin claves, las dos páginas funcionan en **modo local**: l
 ## Seguridad
 
 - La tienda no puede leer ni cambiar pedidos: solo puede crear uno a través de `crear_pedido()`, que toma los **precios de la base** y rechaza productos agotados.
-- El panel necesita usuario y contraseña de Supabase para ver pedidos y cambiar la carta.
+- **Esta versión de prueba no pide login**: cualquiera con el link del panel ve los pedidos y puede cambiar la carta. Antes de usarlo con clientes reales, pasar a modo producción (paso 3).
 - Para la versión final conviene sumar un límite de pedidos por teléfono (para evitar pedidos falsos) y pasar las fotos a Supabase Storage (hoy se cargan desde menucarta.online).
 
 ---

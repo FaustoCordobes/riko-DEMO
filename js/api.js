@@ -150,8 +150,8 @@
       modo: 'supabase',
       client: sb,
       auth: {
-        required: true,
-        async session() { return chk(await sb.auth.getSession()).session; },
+        required: !CFG.PANEL_SIN_LOGIN,
+        async session() { if (CFG.PANEL_SIN_LOGIN) return { user: { email: 'caja1' } }; return chk(await sb.auth.getSession()).session; },
         async login(email, password) { chk(await sb.auth.signInWithPassword({ email, password })); },
         async logout() { await sb.auth.signOut(); }
       },

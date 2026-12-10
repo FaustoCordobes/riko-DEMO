@@ -727,6 +727,7 @@ async function init(){
     $('#userName').textContent = (ses.user.email || 'caja').split('@')[0];
   } else {
     $('#logoutBtn').style.display = 'none';
+    $('#userName').textContent = 'caja1';
   }
   try { await arrancar(); }
   catch(e) { console.error(e); $('#main').innerHTML = `<div class="panel"><div class="empty">No se pudo leer la base de datos.<br><br>${esc(e.message)}</div></div>`; }
