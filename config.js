@@ -13,6 +13,6 @@ window.RIKO_CONFIG = {
   // Base de datos compartida (Supabase). Si quedan vacíos, todo funciona
   // en "modo local": los datos se guardan solo en el navegador donde se abre.
   // Se copian de Supabase > Project Settings > API (Project URL y la clave publishable / anon).
-  SUPABASE_URL: '',
-  SUPABASE_KEY: ''
+  SUPABASE_URL: 'https://cumfdtgdrztlycvnduhy.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_E7Fec36JCPEBIZdo8lUXjA_Ti8HYs1K'
 };
