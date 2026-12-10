@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riko Sushi & Wok · Panel de gestión</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#23211F">
+<style>
+/* ==========================================================
+   ESTILOS — paleta de la carta de Riko, ubicación tipo Nómade
+   ========================================================== */
+:root{
+  --primary:#C88A45;      /* dorado Riko */
+  --secondary:#897055;
+  --brown:#72502C;
+  --bg:#333333;
+  --side:#23211F;
+  --card:#2f2b29;
+  --card2:#3a3532;
+  --text:#D0CECC;
+  --text2:#a59a91;
+  --border:#4a403a;
+  --ok:#28a745;
+  --danger:#dc3545;
+  --info:#4aa3df;
+  --side-w:124px;
+  --top-h:52px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;font-size:14px;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+
+/* --- Menú lateral (misma ubicación que en Nómade) --- */
+#side{position:fixed;left:0;top:0;bottom:0;width:var(--side-w);background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:20}
+#side .user{height:var(--top-h);display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text)}
+#side .user i{color:var(--primary);font-size:18px}
+#side nav{padding:8px 6px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.nav-btn{position:relative;display:flex;align-items:center;gap:8px;width:100%;padding:9px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;text-align:left}
+.nav-btn i{font-size:15px;width:16px;text-align:center}
+.nav-btn:hover{border-color:var(--primary)}
+.nav-btn.active{background:var(--primary);border-color:var(--primary);color:#23211F}
+.nav-btn .badge{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-width:20px;height:20px;border-radius:10px;background:var(--danger);color:#fff;font-size:11px;display:none;align-items:center;justify-content:center;padding:0 5px}
+.nav-btn .badge.show{display:flex}
+.nav-btn .badge.pulse{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-50%) scale(1.25)}}
+#side .logo{margin-top:auto;padding:10px;text-align:center;border-top:1px solid var(--border)}
+#side .logo img{width:64px;height:64px;border-radius:50%;border:2px solid var(--primary);object-fit:cover;background:#111}
+
+/* --- Barra superior --- */
+#top{position:fixed;left:var(--side-w);right:0;top:0;height:var(--top-h);background:var(--side);border-bottom:2px solid var(--primary);display:flex;align-items:center;justify-content:center;gap:10px;z-index:15;padding:0 12px}
+#top h1{margin:0;font-size:15px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.top-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--primary);font-size:17px;display:inline-flex;align-items:center;justify-content:center}
+.top-btn:hover{border-color:var(--primary)}
+.top-btn.wide{width:auto;border-radius:17px;padding:0 12px;font-size:12px;font-weight:600;gap:6px}
+#top .right{position:absolute;right:12px;display:flex;gap:8px;align-items:center}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--text2)}
+.live.online::before{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.live.conectando::before{background:var(--primary)}
+.live.offline::before{background:var(--danger)}
+
+/* --- Contenido central --- */
+#main{position:fixed;left:var(--side-w);right:0;top:var(--top-h);bottom:0;overflow:auto;padding:14px}
+.panel{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:12px;min-height:calc(100% - 4px);padding:12px}
+.panel.wide{max-width:1100px}
+.empty{text-align:center;color:var(--text2);padding:40px 10px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+
+/* --- Pestañas de estado (píldoras como la carta) --- */
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pill{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:25px;padding:6px 14px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.pill.active{background:var(--primary);border-color:var(--primary);color:#23211F}
+.pill .n{background:rgba(0,0,0,.25);border-radius:10px;padding:0 7px;font-size:11px}
+
+/* --- Tarjeta de pedido --- */
+.order{border:1px solid var(--border);border-radius:12px;background:var(--card2);margin-bottom:10px;overflow:hidden}
+.order.new{animation:flash 1.2s ease-in-out 3}
+@keyframes flash{50%{box-shadow:0 0 0 3px var(--primary)}}
+.order-h{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.order-h .num{font-weight:700;color:var(--primary);font-size:15px}
+.order-h .time{color:var(--text2);font-size:12px}
+.order-h .tag{margin-left:auto}
+.tag{font-size:11px;font-weight:700;border-radius:12px;padding:3px 10px;text-transform:uppercase;letter-spacing:.3px}
+.tag.pendiente{background:rgba(200,138,69,.2);color:var(--primary);border:1px solid var(--primary)}
+.tag.confirmado{background:rgba(74,163,223,.15);color:var(--info);border:1px solid var(--info)}
+.tag.listo{background:rgba(40,167,69,.15);color:#5fd17b;border:1px solid var(--ok)}
+.tag.cancelado{background:rgba(220,53,69,.15);color:#ff7a86;border:1px solid var(--danger)}
+.order-b{padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.order-b .cli div{margin-bottom:3px}
+.order-b .cli i{color:var(--text2);width:16px;display:inline-block}
+.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--border)}
+.items li:last-child{border-bottom:0}
+.items .nota{display:block;color:var(--primary);font-size:12px;font-style:italic}
+.aclar{margin-top:6px;padding:6px 8px;border-left:3px solid var(--primary);background:rgba(200,138,69,.08);font-size:12px}
+.order-f{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--border);flex-wrap:wrap}
+.order-f .total{font-size:16px;font-weight:700;margin-right:auto}
+.order-f .total span{color:var(--primary)}
+.btn{border:0;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.gold{background:var(--primary);color:#23211F}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn.danger{background:transparent;border:1px solid var(--danger);color:#ff7a86}
+.btn.wa{background:#25D366;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.meta{font-size:12px;color:var(--text2)}
+
+/* --- Ventas (historial) --- */
+table.list{width:100%;border-collapse:collapse;font-size:13px}
+table.list th{color:var(--text2);font-weight:400;text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);font-size:12px;text-transform:uppercase}
+table.list td{padding:8px;border-bottom:1px solid var(--border)}
+table.list tr.row{cursor:pointer}
+table.list tr.row:hover td{background:var(--card2)}
+table.list .r{text-align:right}
+table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bottom:0}
+
+/* --- Menú / productos --- */
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.search{flex:1;min-width:180px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--primary);padding:4px 2px}
+.search input{flex:1;background:transparent;border:0;color:var(--text);outline:none}
+.search i{color:var(--text2)}
+.cat-h{display:flex;align-items:center;gap:8px;margin:16px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;color:var(--primary);text-transform:uppercase}
+.cat-h .meta{font-weight:400;text-transform:none}
+.prod{position:relative;display:grid;grid-template-columns:auto 64px 1fr auto auto;align-items:center;gap:10px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--card2);margin-bottom:6px}
+.prod .thumb{position:relative;width:64px;height:48px;border-radius:8px;overflow:hidden;background:#1d1b19}
+.prod .thumb img{width:100%;height:100%;object-fit:cover}
+.prod .info{min-width:0}
+.prod .info b{display:block;font-size:13px}
+.prod .info small{color:var(--text2);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
+.prod .price{font-weight:700;color:var(--primary);white-space:nowrap}
+.prod .acts{display:flex;gap:4px}
+.icon-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);display:inline-flex;align-items:center;justify-content:center}
+.icon-btn:hover{border-color:var(--primary);color:var(--primary)}
+.icon-btn.del:hover{border-color:var(--danger);color:#ff7a86}
+
+/* Interruptor Disponible / Agotado */
+.switch{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;text-transform:uppercase;user-select:none;cursor:pointer;min-width:96px}
+.switch input{display:none}
+.switch .track{width:38px;height:20px;border-radius:10px;background:var(--danger);position:relative;transition:.2s;flex:none}
+.switch .track::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked + .track{background:var(--ok)}
+.switch input:checked + .track::after{left:20px}
+.switch .lbl-on{color:#5fd17b;display:none}.switch .lbl-off{color:#ff7a86}
+.switch input:checked ~ .lbl-on{display:inline}.switch input:checked ~ .lbl-off{display:none}
+
+/* ===== ESTADO AGOTADO (mismo estilo que debe verse en la tienda) =====
+   Lo de adentro va en gris; el cartel rojo queda a todo color. */
+.agotado .grey{filter:grayscale(1);opacity:.5}
+.ribbon{display:none;position:absolute;z-index:3;pointer-events:none;background:#fff;color:#dc3545;border:2px solid #dc3545;font-weight:800;letter-spacing:2px;font-size:12px;padding:2px 10px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.4);white-space:nowrap}
+.agotado .ribbon{display:block}
+.prod .ribbon{left:150px;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font-size:10px;padding:1px 5px;letter-spacing:.5px}
+
+/* --- Vista de tienda (tarjeta igual a la carta) --- */
+.store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.s-card{position:relative;display:flex;gap:12px;background:#2f2b29;border:1px solid #4a403a;border-radius:12px;padding:10px;min-height:120px;transition:.2s}
+.s-card:hover{border-color:#C88A45}
+.s-card .s-img{width:116px;height:100px;border-radius:8px;overflow:hidden;background:#1d1b19;flex:none}
+.s-card .s-img img{width:100%;height:100%;object-fit:cover}
+.s-card .s-body{display:flex;flex-direction:column;flex:1;min-width:0}
+.s-card .s-name{font-weight:600;font-size:14px;color:#D0CECC}
+.s-card .s-desc{font-size:12px;color:#a59a91;margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.s-card .s-foot{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:8px}
+.s-card .s-price{margin-left:auto;font-weight:700;font-size:16px;color:#C88A45;white-space:nowrap}
+.s-card .s-add{border:0;border-radius:15px;background:#C88A45;color:#23211F;font-size:12px;font-weight:700;padding:5px 12px;white-space:nowrap}
+.s-card .s-add:disabled{background:#555;color:#999;cursor:not-allowed}
+.s-card .ribbon{left:16px;top:50%;transform:translateY(-50%) rotate(-12deg);font-size:15px;padding:4px 14px}
+.preview-note{font-size:12px;color:var(--text2);margin:0 0 12px}
+
+/* --- Modales (encabezado oscuro + X + confirmar verde, como Nómade) --- */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal-bg.show{display:flex}
+.modal{width:100%;max-width:440px;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;max-height:calc(100vh - 28px);display:flex;flex-direction:column}
+.modal.big{max-width:720px}
+.modal-h{display:flex;align-items:center;background:var(--side);padding:12px 14px;border-bottom:2px solid var(--primary)}
+.modal-h h2{flex:1;margin:0;font-size:14px;text-transform:uppercase;letter-spacing:.5px;text-align:center}
+.modal-h .x{background:none;border:0;color:var(--text);font-size:20px;width:28px}
+.modal-b{padding:14px;overflow:auto}
+.modal-f{padding:12px 14px;border-top:1px solid var(--border);display:flex;gap:8px}
+.modal-f .btn{flex:1;justify-content:center;padding:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;color:var(--text2);text-transform:uppercase;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);border:0;border-bottom:1px solid var(--primary);color:var(--text);padding:8px;border-radius:6px 6px 0 0;outline:none}
+.field textarea{min-height:64px;resize:vertical}
+.field .err{color:#ff7a86;font-size:12px;display:none;margin-top:3px}
+.field.bad .err{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prod-form{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.demora{display:flex;gap:6px;flex-wrap:wrap}
+.demora button{flex:1;min-width:60px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:10px 4px;font-weight:600}
+.demora button.active{background:var(--primary);border-color:var(--primary);color:#23211F}
+
+/* --- Aviso flotante --- */
+#toasts{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--side);border:1px solid var(--primary);border-left:5px solid var(--primary);border-radius:10px;padding:12px 14px;min-width:260px;max-width:340px;box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:13px;animation:slide .25s}
+.toast b{color:var(--primary)}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+
+/* --- Ingreso --- */
+#login{position:fixed;inset:0;background:var(--bg);z-index:80;display:none;align-items:flex-start;justify-content:center;padding-top:8vh}
+#login.show{display:flex}
+.login-box{width:300px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.login-box img{width:84px;height:84px;border-radius:50%;border:2px solid var(--primary);align-self:center;background:#111;object-fit:cover}
+.login-box label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--text2)}
+.login-box input{background:var(--bg);border:0;border-bottom:1px solid var(--primary);color:var(--text);font-size:17px;padding:10px;text-align:center;outline:none;border-radius:6px 6px 0 0}
+.login-box .btn{justify-content:center;font-size:18px;padding:16px}
+.lg-err{color:#ff7a86;font-size:13px;margin:0;min-height:16px;text-align:center}
+
+/* --- Celular / tablet --- */
+@media (max-width:760px){
+  .prod .ribbon{left:84px}
+  .prod .switch{min-width:0}
+  .prod .switch .lbl-on,.prod .switch .lbl-off{display:none!important}
+  .prod .thumb{width:52px;height:44px}
+  :root{--side-w:0px}
+  body{overflow:auto}
+  #side{top:auto;bottom:0;left:0;right:0;width:auto;height:62px;flex-direction:row;border-right:0;border-top:1px solid var(--border)}
+  #side .user,#side .logo{display:none}
+  #side nav{flex-direction:row;padding:6px;width:100%;overflow-x:auto}
+  .nav-btn{flex-direction:column;gap:2px;font-size:9.5px;padding:6px 4px;min-width:64px;text-align:center;justify-content:center}
+  .nav-btn .badge{top:2px;right:2px;transform:none}
+  #top{left:0}
+  #top .right .live{display:none}
+  #main{left:0;bottom:62px}
+  .order-b{grid-template-columns:1fr}
+  .prod{grid-template-columns:40px 52px 1fr auto;}
+  .prod .acts{grid-column:1/-1;justify-content:flex-end}
+  .prod .info small{max-width:100%}
+  .prod-form{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<aside id="side">
+  <div class="user"><i class="bi bi-person-circle"></i><span id="userName">caja1</span></div>
+  <nav>
+    <button class="nav-btn active" data-view="pedidos"><i class="bi bi-display"></i>Pedidos<span class="badge" id="badgePend"></span></button>
+    <button class="nav-btn" data-view="ventas"><i class="bi bi-receipt"></i>Ventas</button>
+    <button class="nav-btn" data-view="menu"><i class="bi bi-pencil-square"></i>Menú</button>
+    <button class="nav-btn" data-view="tienda"><i class="bi bi-shop"></i>Tienda</button>
+    <button class="nav-btn" id="logoutBtn"><i class="bi bi-box-arrow-right"></i>Sesión</button>
+  </nav>
+  <div class="logo"><img src="https://menucarta.online/RikoSushi/images/logo-riko-dark.png" alt="Riko Sushi & Wok" onerror="this.style.display='none'"></div>
+</aside>
+
+<header id="top">
+  <h1 id="viewTitle">Pedidos</h1>
+  <span id="topActions"></span>
+  <div class="right">
+    <span class="live" id="liveTag">Conectando…</span>
+    <button class="top-btn" id="soundBtn" title="Sonido de nuevos pedidos"><i class="bi bi-volume-up-fill"></i></button>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+<div id="toasts"></div>
+
+<!-- Ingreso (misma idea que el login de Nómade: usuario, password, INGRESAR) -->
+<div id="login">
+  <form class="login-box" id="loginForm" autocomplete="on">
+    <img src="https://menucarta.online/RikoSushi/images/logo-riko-dark.png" alt="" onerror="this.style.display='none'">
+    <label>usuario (email)<input id="lgEmail" type="email" autocomplete="username" required></label>
+    <label>password<input id="lgPass" type="password" autocomplete="current-password" required></label>
+    <button type="submit" class="btn gold" id="lgBtn">INGRESAR <i class="bi bi-box-arrow-in-right"></i></button>
+    <p class="lg-err" id="lgErr"></p>
+  </form>
+</div>
+
+
+<!-- Librería de Supabase, configuración, datos de prueba y capa de API -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/api.js"></script>
+<script>
+/* ==========================================================
+   PANEL — interfaz (usa solo window.api, nunca la base directo)
+   ========================================================== */
+{
+const CFG = window.RIKO_CONFIG;
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$ ' + Number(n).toLocaleString('es-AR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const hora = iso => iso ? new Date(iso).toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit', hour12:false}) : '';
+const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false}) : '';
+const hace = iso => { const m = Math.round((Date.now() - new Date(iso))/60000); return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m/60)} h ${m%60} min`; };
+const ICONO = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:26px">🍣</div>`;
+const imgTag = (url, alt) => url ? `<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" onerror="this.outerHTML='${ICONO.replace(/"/g,'&quot;')}'">` : ICONO;
+const formatTel = t => { const d = String(t||'').replace(/\D/g,''); if (d.length >= 12) return `+${d.slice(0,2)} ${d.slice(2,3)} ${d.slice(3,7)} ${d.slice(7,9)}-${d.slice(9)}`; if (d.length === 10) return `${d.slice(0,4)} ${d.slice(4,6)}-${d.slice(6)}`; return t || ''; };
+const telWa = t => { let d = String(t||'').replace(/\D/g,''); if (d.length === 10) d = '549' + d; return d; };
+
+const state = { view:'pedidos', filtroPedidos:'pendiente', filtroMenu:'', tiendaCat:'all', sonido:true, nuevos:new Set() };
+const cache = { cats:[], prods:[], peds:[] };
+try { state.sonido = localStorage.getItem('riko_sonido') !== '0'; } catch(e) {}
+
+async function refresh(){
+  const [cats, prods, peds] = await Promise.all([api.categorias.list(), api.productos.list(), api.pedidos.list()]);
+  Object.assign(cache, {cats, prods, peds});
+}
+async function safe(fn, okMsg){
+  try { const r = await fn(); if (okMsg) toast(okMsg); await refresh(); render(); return r; }
+  catch(e){ console.error(e); toast(`<b>No se pudo guardar.</b><br>${esc(e.message)}`, 7000); }
+}
+
+/* ---------- Sonido, avisos y estado de conexión ---------- */
+let audioCtx = null;
+function beep(){
+  if (!state.sonido) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    [880, 1175, 880].forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i*0.18);
+      g.gain.exponentialRampToValueAtTime(0.35, t + i*0.18 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i*0.18 + 0.16);
+      o.connect(g).connect(audioCtx.destination); o.start(t + i*0.18); o.stop(t + i*0.18 + 0.17);
+    });
+  } catch(e) {}
+}
+// El navegador solo deja sonar después de un toque en la página: se habilita con el primero.
+document.addEventListener('pointerdown', () => { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch(e) {} }, {once:true});
+
+function toast(html, ms = 5000){
+  const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html;
+  $('#toasts').appendChild(el); setTimeout(() => el.remove(), ms);
+}
+let titleBlink = null;
+function blinkTitle(on){
+  clearInterval(titleBlink); document.title = 'Riko Sushi & Wok · Panel de gestión';
+  if (!on) return;
+  let alt = false;
+  titleBlink = setInterval(() => { alt = !alt; document.title = alt ? '🔔 Nuevo pedido web' : 'Riko Sushi & Wok · Panel de gestión'; }, 1000);
+}
+setInterval(() => { if (cache.peds.some(p => p.estado === 'pendiente')) beep(); }, 45000);
+
+function setSoundIcon(){ $('#soundBtn').innerHTML = `<i class="bi ${state.sonido ? 'bi-volume-up-fill' : 'bi-volume-mute-fill'}"></i>`; }
+$('#soundBtn').onclick = () => { state.sonido = !state.sonido; try { localStorage.setItem('riko_sonido', state.sonido ? '1' : '0'); } catch(e) {} setSoundIcon(); if (state.sonido) beep(); };
+setSoundIcon();
+
+api.onStatus(s => {
+  const el = $('#liveTag');
+  el.className = 'live ' + s;
+  el.textContent = {online:'En vivo', conectando:'Conectando…', offline:'Sin conexión', local:'Modo local'}[s] || s;
+  el.title = s === 'local' ? 'Sin base compartida: los datos quedan solo en este navegador. Completá config.js para usar Supabase.' : 'Los cambios se ven al instante en todos los equipos';
+});
+
+/* ---------- Navegación ---------- */
+const TITLES = {pedidos:'Pedidos', ventas:'Ventas', menu:'Editar menú', tienda:'Vista de la tienda'};
+$$('.nav-btn[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
+function go(view){
+  state.view = view;
+  $$('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  $('#viewTitle').textContent = TITLES[view];
+  render();
+}
+function render(){
+  const v = state.view;
+  if (v === 'pedidos') renderPedidos();
+  if (v === 'ventas')  renderVentas();
+  if (v === 'menu')    renderMenu();
+  if (v === 'tienda')  renderTienda();
+  updateBadge();
+}
+function updateBadge(){
+  const n = cache.peds.filter(p => p.estado === 'pendiente').length;
+  const b = $('#badgePend'); b.textContent = n; b.classList.toggle('show', n > 0); b.classList.toggle('pulse', n > 0);
+  blinkTitle(n > 0 && document.hidden);
+}
+document.addEventListener('visibilitychange', updateBadge);
+
+/* ---------- PEDIDOS ---------- */
+const ESTADOS_UI = ESTADOS;
+function renderPedidos(){
+  $('#topActions').innerHTML = `<button class="top-btn wide" id="simBtn" title="Solo para probar: hace entrar un pedido como si viniera de la tienda"><i class="bi bi-plus-lg"></i>Simular pedido web</button>`;
+  $('#simBtn').onclick = simularPedido;
+  const ps = cache.peds;
+  const cnt = k => ps.filter(p => p.estado === k).length;
+  const lista = ps.filter(p => p.estado === state.filtroPedidos).slice()
+                  .sort((a,b) => state.filtroPedidos === 'pendiente' ? a.creado_at.localeCompare(b.creado_at) : 0);
+  $('#main').innerHTML = `
+    <div class="panel">
+      <div class="pills">
+        ${Object.keys(ESTADOS_UI).map(k => `<button class="pill ${state.filtroPedidos===k?'active':''}" data-f="${k}">${ESTADOS_UI[k].corto}<span class="n">${cnt(k)}</span></button>`).join('')}
+      </div>
+      ${lista.length ? lista.map(orderCard).join('') : `<div class="empty">No hay pedidos ${ESTADOS_UI[state.filtroPedidos].corto.toLowerCase()}</div>`}
+    </div>`;
+  $$('.pill[data-f]').forEach(b => b.onclick = () => { state.filtroPedidos = b.dataset.f; renderPedidos(); });
+  $$('[data-act]').forEach(b => b.onclick = () => accionPedido(b.dataset.act, b.dataset.id));
+}
+function orderCard(p){
+  const nuevo = state.nuevos.has(p.id) ? 'new' : '';
+  const listoAprox = p.confirmado_at && p.demora_min ? hora(new Date(new Date(p.confirmado_at).getTime() + p.demora_min*60000).toISOString()) : '';
+  const tiempo = {
+    pendiente:  `Entró ${hora(p.creado_at)} · ${hace(p.creado_at)}`,
+    confirmado: `Confirmado ${hora(p.confirmado_at)} · demora ${p.demora_min} min · listo aprox. ${listoAprox}`,
+    listo:      `Listo ${hora(p.listo_at)}`,
+    cancelado:  `Cancelado ${hora(p.cancelado_at)}${p.motivo_cancelacion ? ' · ' + esc(p.motivo_cancelacion) : ''}`
+  }[p.estado];
+  const acciones = {
+    pendiente: `<button class="btn danger" data-act="cancelar" data-id="${p.id}"><i class="bi bi-x-lg"></i>Rechazar</button>
+                <button class="btn ok" data-act="confirmar" data-id="${p.id}"><i class="bi bi-check2-circle"></i>Confirmar pedido</button>`,
+    confirmado:`<a class="btn wa" href="${waHref(p)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp al cliente</a>
+                <button class="btn danger" data-act="cancelar" data-id="${p.id}"><i class="bi bi-x-lg"></i>Cancelar</button>
+                <button class="btn gold" data-act="listo" data-id="${p.id}"><i class="bi bi-bag-check"></i>${p.tipo_entrega==='delivery'?'Listo / Enviado':'Listo para retirar'}</button>`,
+    listo:     `<a class="btn wa" href="${waHref(p)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp al cliente</a>`,
+    cancelado: `<a class="btn ghost" href="${waHref(p)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>Avisar al cliente</a>`
+  }[p.estado];
+  return `
+  <div class="order ${nuevo}">
+    <div class="order-h">
+      <span class="num">#${p.numero}</span>
+      <span class="time">${tiempo}</span>
+      <span class="tag ${p.estado}">${ESTADOS_UI[p.estado].label}</span>
+    </div>
+    <div class="order-b">
+      <div class="cli">
+        <div><i class="bi bi-person"></i> <b>${esc(p.cliente.nombre)}</b></div>
+        <div><i class="bi bi-telephone"></i> ${esc(formatTel(p.cliente.telefono))}</div>
+        <div><i class="bi ${p.tipo_entrega==='delivery'?'bi-geo-alt':'bi-shop'}"></i> ${p.tipo_entrega==='delivery' ? esc(p.cliente.direccion) : 'Retira en el local'}</div>
+        ${p.aclaraciones ? `<div class="aclar"><b>Aclaración:</b> ${esc(p.aclaraciones)}</div>` : ''}
+      </div>
+      <ul class="items">
+        ${p.items.map(i => `<li><span>${i.cantidad} × ${esc(i.nombre)}${i.nota ? `<span class="nota">↳ ${esc(i.nota)}</span>` : ''}</span><span>${money(i.precio*i.cantidad)}</span></li>`).join('')}
+      </ul>
+    </div>
+    <div class="order-f">
+      <div class="total">Total: <span>${money(p.total)}</span></div>
+      ${acciones}
+    </div>
+  </div>`;
+}
+function accionPedido(act, id){
+  const p = cache.peds.find(x => x.id === id); if (!p) return;
+  if (act === 'confirmar') return modalConfirmar(p);
+  if (act === 'cancelar')  return modalCancelar(p);
+  if (act === 'listo')     return safe(() => api.pedidos.marcarListo(id), `Pedido <b>#${p.numero}</b> marcado como listo.`);
+}
+function mensajeCliente(p){
+  const nombre = String(p.cliente.nombre).split(' ')[0];
+  const L = CFG.LOCAL;
+  if (p.estado === 'cancelado') return `¡Hola ${nombre}! Te escribimos de ${L} por tu pedido #${p.numero}. Lamentablemente no lo podemos tomar${p.motivo_cancelacion ? ' (' + p.motivo_cancelacion.toLowerCase() + ')' : ''}. ¿Querés que te ofrezcamos otra opción?`;
+  if (p.estado === 'listo') return p.tipo_entrega === 'delivery'
+    ? `¡Hola ${nombre}! Tu pedido #${p.numero} de ${L} ya salió para ${p.cliente.direccion}. ¡Que lo disfrutes!`
+    : `¡Hola ${nombre}! Tu pedido #${p.numero} de ${L} ya está listo para retirar. ¡Te esperamos!`;
+  return `¡Hola ${nombre}! Somos ${L}. Tu pedido #${p.numero} por ${money(p.total)} está confirmado y ya está en cocina. ` +
+         `Demora estimada: ${p.demora_min} minutos${p.tipo_entrega === 'delivery' ? ' para la entrega en ' + p.cliente.direccion : ' para retirar en el local'}. ¡Gracias!`;
+}
+const waHref = p => `https://wa.me/${telWa(p.cliente.telefono)}?text=${encodeURIComponent(mensajeCliente(p))}`;
+
+function modalConfirmar(p){
+  let demora = p.tipo_entrega === 'delivery' ? 45 : 30;
+  openModal(`Confirmar pedido #${p.numero}`, `
+    <p style="margin-top:0">${esc(p.cliente.nombre)} · <b style="color:var(--primary)">${money(p.total)}</b> · ${p.tipo_entrega==='delivery'?'Delivery':'Retira en el local'}</p>
+    <div class="field"><label>Demora estimada (minutos)</label>
+      <div class="demora">${[20,30,40,45,60,75].map(m => `<button type="button" data-m="${m}" class="${m===demora?'active':''}">${m}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>Otra demora</label><input type="number" id="demoraOtra" min="5" max="240" placeholder="Ej: 50"></div>
+    <p class="meta">Al confirmar, el pedido pasa a "En cocina", queda guardado en Ventas y se habilita el WhatsApp al cliente con la demora.</p>
+  `, `<button class="btn ghost" data-close>Volver</button>
+      <button class="btn ok" id="okConf"><i class="bi bi-check2-circle"></i>Confirmar</button>
+      <button class="btn wa" id="okConfWa"><i class="bi bi-whatsapp"></i>Confirmar y avisar</button>`);
+  $$('.demora button').forEach(b => b.onclick = () => {
+    demora = +b.dataset.m; $('#demoraOtra').value = '';
+    $$('.demora button').forEach(x => x.classList.toggle('active', x === b));
+  });
+  const doIt = async avisar => {
+    const otra = parseInt($('#demoraOtra').value, 10);
+    const min = otra > 0 ? otra : demora;
+    // La ventana de WhatsApp se abre en el mismo toque para que el navegador no la bloquee.
+    const win = avisar ? window.open('about:blank', '_blank') : null;
+    $('#okConf').disabled = $('#okConfWa').disabled = true;
+    const conf = await safe(() => api.pedidos.confirmar(p.id, min), `Pedido <b>#${p.numero}</b> confirmado. Demora ${min} min.`);
+    closeModal(); state.nuevos.delete(p.id);
+    if (win) { if (conf) win.location.href = waHref(conf); else win.close(); }
+  };
+  $('#okConf').onclick = () => doIt(false);
+  $('#okConfWa').onclick = () => doIt(true);
+}
+function modalCancelar(p){
+  const motivos = ['Producto agotado','Fuera de la zona de delivery','Local cerrado o sin capacidad','El cliente lo pidió','Pedido duplicado o de prueba'];
+  const verbo = p.estado === 'pendiente' ? 'Rechazar' : 'Cancelar';
+  openModal(`${verbo} pedido #${p.numero}`, `
+    <div class="field"><label>Motivo</label>
+      <select id="motivo">${motivos.map(m => `<option>${m}</option>`).join('')}<option value="">Otro (sin motivo)</option></select>
+    </div>
+    <p class="meta">El pedido queda en "Cancelados" y no suma a las ventas.</p>
+  `, `<button class="btn ghost" data-close>Volver</button>
+      <button class="btn" id="okCanc" style="background:var(--danger);color:#fff"><i class="bi bi-x-lg"></i>${verbo} pedido</button>`);
+  $('#okCanc').onclick = async () => {
+    $('#okCanc').disabled = true;
+    await safe(() => api.pedidos.cancelar(p.id, $('#motivo').value), `Pedido <b>#${p.numero}</b> cancelado.`);
+    closeModal(); state.nuevos.delete(p.id);
+  };
+}
+// Solo para probar sin la tienda: arma un pedido de prueba.
+async function simularPedido(){
+  const disp = cache.prods.filter(p => !p.agotado);
+  if (!disp.length) { toast('No hay productos disponibles para simular.'); return; }
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  const n = 1 + Math.floor(Math.random()*3), usados = new Set(), items = [];
+  while (items.length < n && usados.size < disp.length) {
+    const p = pick(disp); if (usados.has(p.id)) continue; usados.add(p.id);
+    items.push({producto_id:p.id, nombre:p.nombre, precio:p.precio, cantidad:1 + Math.floor(Math.random()*2), nota: Math.random() < .35 ? pick(NOTAS_DEMO) : ''});
+  }
+  const delivery = Math.random() < .65;
+  await safe(() => api.pedidos.create({
+    cliente:{nombre:'(Prueba) ' + pick(NOMBRES_DEMO), telefono:telDemo(10 + Math.floor(Math.random()*80)), direccion: delivery ? pick(CALLES_DEMO) : ''},
+    tipo_entrega: delivery ? 'delivery' : 'retiro', items, aclaraciones: pick(ACLAR_DEMO)
+  }));
+}
+
+/* ---------- VENTAS ---------- */
+function renderVentas(){
+  $('#topActions').innerHTML = `<span class="meta">${new Date().toLocaleDateString('es-AR',{weekday:'short', day:'2-digit', month:'2-digit', year:'numeric'}).toUpperCase()}</span>`;
+  const ps = cache.peds.filter(p => p.estado === 'confirmado' || p.estado === 'listo')
+                       .slice().sort((a,b) => String(b.confirmado_at).localeCompare(String(a.confirmado_at)));
+  const total = ps.reduce((s,p) => s + p.total, 0);
+  $('#main').innerHTML = `
+    <div class="panel">
+      ${ps.length ? `
+      <table class="list">
+        <thead><tr><th>Fecha / hora</th><th>Descripción</th><th>Estado</th><th class="r">Importe</th></tr></thead>
+        <tbody>${ps.map(p => `<tr class="row" data-id="${p.id}"><td>${fechaHora(p.confirmado_at)}</td><td>Pedido web #${p.numero} / ${esc(String(p.cliente.nombre).toUpperCase())}</td><td><span class="tag ${p.estado}">${ESTADOS_UI[p.estado].corto}</span></td><td class="r">${money(p.total)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td colspan="3">${ps.length} pedidos confirmados</td><td class="r" style="color:var(--primary)">${money(total)}</td></tr></tfoot>
+      </table>` : `<div class="empty">Nada para mostrar</div>`}
+    </div>`;
+  $$('tr.row').forEach(tr => tr.onclick = () => detalleVenta(ps.find(p => p.id === tr.dataset.id)));
+}
+function detalleVenta(p){
+  openModal(`Pedido web #${p.numero}`, `
+    <div class="two meta" style="margin-bottom:10px"><div>Ingresado:<br><b style="color:var(--text)">${fechaHora(p.creado_at)}</b></div><div>Confirmado:<br><b style="color:var(--text)">${fechaHora(p.confirmado_at)}</b></div></div>
+    <p style="text-align:center;text-transform:uppercase;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 0">${p.tipo_entrega === 'delivery' ? 'Delivery · ' + esc(p.cliente.direccion) : 'Retira en el local'}</p>
+    <ul class="items">${p.items.map(i => `<li><span>${esc(i.nombre)} x (${i.cantidad})${i.nota ? `<span class="nota">↳ ${esc(i.nota)}</span>` : ''}</span><span>${money(i.precio*i.cantidad)}</span></li>`).join('')}</ul>
+    ${p.aclaraciones ? `<div class="aclar">${esc(p.aclaraciones)}</div>` : ''}
+    <p style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;border-top:1px solid var(--border);padding-top:8px"><span>Importe final:</span><span style="color:var(--primary)">${money(p.total)}</span></p>
+    <p class="meta">${esc(p.cliente.nombre)} · ${esc(formatTel(p.cliente.telefono))}</p>
+  `, `<a class="btn wa" href="${waHref(p)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp al cliente</a>`);
+}
+
+/* ---------- MENÚ (productos + stock) ---------- */
+function renderMenu(){
+  $('#topActions').innerHTML = `<button class="top-btn" id="newProd" title="Nuevo producto"><i class="bi bi-plus-lg"></i></button>`;
+  $('#newProd').onclick = () => modalProducto(null);
+  const {cats, prods} = cache;
+  const q = state.filtroMenu.trim().toLowerCase();
+  const visibles = prods.filter(p => !q || p.nombre.toLowerCase().includes(q) || (p.descripcion||'').toLowerCase().includes(q));
+  const agot = prods.filter(p => p.agotado).length;
+  $('#main').innerHTML = `
+    <div class="panel wide">
+      <div class="toolbar">
+        <div class="search"><i class="bi bi-funnel-fill"></i><input id="fMenu" placeholder="FILTRAR" value="${esc(state.filtroMenu)}"><i class="bi bi-search"></i></div>
+        <span class="meta">${prods.length} productos · <b style="color:#ff7a86">${agot} agotados</b></span>
+      </div>
+      ${cats.map(c => {
+        const ps = visibles.filter(p => p.id_categoria === c.id);
+        if (!ps.length) return '';
+        return `<div class="cat-h">${esc(c.nombre)} <span class="meta">${ps.length}</span></div>` + ps.map(prodRow).join('');
+      }).join('') || `<div class="empty">Nada para mostrar</div>`}
+    </div>`;
+  const f = $('#fMenu');
+  f.oninput = () => { state.filtroMenu = f.value; const pos = f.selectionStart; renderMenu(); const g = $('#fMenu'); g.focus(); g.setSelectionRange(pos, pos); };
+  $$('.switch input[data-id]').forEach(inp => inp.onchange = () => {
+    const id = +inp.dataset.id, agotado = !inp.checked;
+    const p = cache.prods.find(x => x.id === id); if (p) p.agotado = agotado; // respuesta inmediata en pantalla
+    renderMenu();
+    safe(() => api.productos.setAgotado(id, agotado));
+  });
+  $$('[data-edit]').forEach(b => b.onclick = () => modalProducto(cache.prods.find(p => p.id === +b.dataset.edit)));
+  $$('[data-del]').forEach(b => b.onclick = () => modalEliminar(cache.prods.find(p => p.id === +b.dataset.del)));
+}
+function prodRow(p){
+  return `
+  <div class="prod ${p.agotado ? 'agotado' : ''}">
+    <label class="switch" title="Disponible / Agotado">
+      <input type="checkbox" data-id="${p.id}" ${p.agotado ? '' : 'checked'}><span class="track"></span>
+      <span class="lbl-on">Disponible</span><span class="lbl-off">Agotado</span>
+    </label>
+    <div class="thumb"><div class="grey" style="width:100%;height:100%">${imgTag(p.imagen_url, p.nombre)}</div></div>
+    <div class="info grey"><b>${esc(p.nombre)}</b><small>${esc(p.descripcion || 'Sin descripción')}</small></div>
+    <div class="price grey">${money(p.precio)}</div>
+    <div class="acts">
+      <button class="icon-btn" data-edit="${p.id}" title="Editar"><i class="bi bi-pencil"></i></button>
+      <button class="icon-btn del" data-del="${p.id}" title="Eliminar"><i class="bi bi-trash3"></i></button>
+    </div>
+    <span class="ribbon">AGOTADO</span>
+  </div>`;
+}
+function modalProducto(p){
+  const cats = cache.cats, nuevo = !p;
+  const d = p || {nombre:'', id_categoria:cats[0] && cats[0].id, descripcion:'', precio:'', imagen_url:'', agotado:false};
+  openModal(nuevo ? 'Nuevo producto' : 'Editar producto', `
+    <div class="prod-form">
+      <div>
+        <div class="field" id="fNom"><label>Nombre</label><input id="pNom" value="${esc(d.nombre)}" maxlength="80"><div class="err">Poné un nombre.</div></div>
+        <div class="two">
+          <div class="field"><label>Categoría</label><select id="pCat">${cats.map(c => `<option value="${c.id}" ${c.id===d.id_categoria?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></div>
+          <div class="field" id="fPre"><label>Precio ($)</label><input id="pPre" type="number" min="0" step="100" value="${esc(d.precio)}"><div class="err">Poné un precio mayor a 0.</div></div>
+        </div>
+        <div class="field"><label>Descripción</label><textarea id="pDes" maxlength="300">${esc(d.descripcion)}</textarea></div>
+        <div class="field"><label>Imagen (link)</label><input id="pImg" value="${esc(d.imagen_url)}" placeholder="https://..."></div>
+        <div class="field"><label>O subir una foto</label><input id="pFile" type="file" accept="image/*"><div class="meta" id="pUp"></div></div>
+        <label class="switch"><input type="checkbox" id="pDisp" ${d.agotado ? '' : 'checked'}><span class="track"></span><span class="lbl-on">Disponible</span><span class="lbl-off">Agotado</span></label>
+      </div>
+      <div><p class="preview-note">Así se ve en la tienda:</p><div id="pPrev"></div></div>
+    </div>
+  `, `<button class="btn ghost" data-close>Volver</button><button class="btn ok" id="pSave"><i class="bi bi-check2"></i>Confirmar</button>`, true);
+  const leer = () => ({ nombre: $('#pNom').value.trim(), id_categoria: +$('#pCat').value, descripcion: $('#pDes').value.trim(),
+    precio: Number($('#pPre').value), imagen_url: $('#pImg').value.trim(), agotado: !$('#pDisp').checked });
+  const prev = () => { $('#pPrev').innerHTML = storeCard(Object.assign({id:0}, leer()), true); };
+  ['#pNom','#pPre','#pDes','#pImg','#pCat'].forEach(s => $(s).addEventListener('input', prev));
+  $('#pDisp').addEventListener('change', prev);
+  $('#pFile').onchange = async () => {
+    const f = $('#pFile').files[0]; if (!f) return;
+    if (f.size > 4 * 1024 * 1024) { $('#pUp').textContent = 'La foto pesa más de 4 MB. Probá con una más chica.'; return; }
+    $('#pUp').textContent = 'Subiendo foto…'; $('#pSave').disabled = true;
+    try { $('#pImg').value = await api.productos.subirImagen(f); $('#pUp').textContent = 'Foto lista.'; prev(); }
+    catch(e) { $('#pUp').textContent = 'No se pudo subir la foto: ' + e.message; }
+    $('#pSave').disabled = false;
+  };
+  prev();
+  $('#pSave').onclick = async () => {
+    const v = leer();
+    $('#fNom').classList.toggle('bad', !v.nombre); $('#fPre').classList.toggle('bad', !(v.precio > 0));
+    if (!v.nombre || !(v.precio > 0)) return;
+    $('#pSave').disabled = true;
+    const r = await safe(() => nuevo ? api.productos.create(v) : api.productos.update(p.id, v), `Producto <b>${esc(v.nombre)}</b> ${nuevo ? 'agregado' : 'guardado'}.`);
+    if (r) closeModal(); else $('#pSave').disabled = false;
+  };
+}
+function modalEliminar(p){
+  openModal('Eliminar producto', `
+    <p style="margin-top:0">¿Eliminar <b>${esc(p.nombre)}</b> (${money(p.precio)}) del menú?</p>
+    <p class="meta">Se borra definitivamente y deja de verse en la tienda. Si solo falta por hoy, usá el interruptor <b>Agotado</b>.</p>
+  `, `<button class="btn ghost" data-close>Volver</button><button class="btn" id="okDel" style="background:var(--danger);color:#fff"><i class="bi bi-trash3"></i>Eliminar</button>`);
+  $('#okDel').onclick = async () => { $('#okDel').disabled = true; await safe(() => api.productos.remove(p.id), `Producto <b>${esc(p.nombre)}</b> eliminado.`); closeModal(); };
+}
+
+/* ---------- VISTA DE LA TIENDA ---------- */
+function storeCard(p, preview){
+  return `
+  <div class="s-card ${p.agotado ? 'agotado' : ''}">
+    <div class="s-img grey">${imgTag(p.imagen_url, p.nombre)}</div>
+    <div class="s-body grey">
+      <div class="s-name">${esc(p.nombre || 'Nombre del producto')}</div>
+      ${p.descripcion ? `<div class="s-desc">${esc(p.descripcion)}</div>` : ''}
+      <div class="s-foot">
+        <button class="s-add" ${p.agotado ? 'disabled' : ''} tabindex="-1">${p.agotado ? 'Sin stock' : '+ Agregar'}</button>
+        <div class="s-price">$${Number(p.precio || 0).toFixed(2)}</div>
+      </div>
+    </div>
+    <span class="ribbon">AGOTADO</span>
+  </div>`;
+}
+function renderTienda(){
+  $('#topActions').innerHTML = `<a class="top-btn wide" href="tienda.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Abrir tienda</a>`;
+  const {cats, prods} = cache;
+  const lista = prods.filter(p => state.tiendaCat === 'all' || p.id_categoria === +state.tiendaCat).slice().sort((a,b) => a.nombre.localeCompare(b.nombre));
+  $('#main').innerHTML = `
+    <div class="panel wide">
+      <p class="preview-note"><i class="bi bi-info-circle"></i> Vista previa de la carta pública con los datos de este panel. Los productos agotados se ven en gris, con el cartel AGOTADO, y no se pueden agregar.</p>
+      <div class="pills">
+        <button class="pill ${state.tiendaCat==='all'?'active':''}" data-c="all">Todas las categorías</button>
+        ${cats.map(c => `<button class="pill ${String(state.tiendaCat)===String(c.id)?'active':''}" data-c="${c.id}">${esc(c.nombre)}</button>`).join('')}
+      </div>
+      <div class="store-grid">${lista.map(p => storeCard(p, false)).join('')}</div>
+    </div>`;
+  $$('.pill[data-c]').forEach(b => b.onclick = () => { state.tiendaCat = b.dataset.c; renderTienda(); });
+}
+
+/* ---------- Modal genérico ---------- */
+function openModal(title, body, footer, big){
+  $('#modal').className = 'modal' + (big ? ' big' : '');
+  $('#modal').innerHTML = `
+    <div class="modal-h"><button class="x" data-close title="Cerrar">&times;</button><h2>${esc(title)}</h2><span style="width:28px"></span></div>
+    <div class="modal-b">${body}</div>
+    ${footer ? `<div class="modal-f">${footer}</div>` : ''}`;
+  $('#modalBg').classList.add('show');
+  $('#modal').querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+}
+function closeModal(){ if (!$('#modalBg').classList.contains('show')) return; $('#modalBg').classList.remove('show'); $('#modal').innerHTML = ''; render(); }
+$('#modalBg').addEventListener('mousedown', e => { if (e.target.id === 'modalBg') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ---------- Tiempo real ---------- */
+let pend = null, conocidos = null;
+api.subscribe((ev, remoto) => {
+  clearTimeout(pend);
+  pend = setTimeout(async () => {
+    try { await refresh(); } catch(e) { console.error(e); return; }
+    // Detecta pedidos que no estaban antes (sirve igual en modo local y Supabase).
+    const ids = new Set(cache.peds.map(p => p.id));
+    if (conocidos) {
+      const nuevos = cache.peds.filter(p => !conocidos.has(p.id) && p.estado === 'pendiente');
+      nuevos.forEach(p => {
+        state.nuevos.add(p.id); setTimeout(() => state.nuevos.delete(p.id), 8000);
+        toast(`<i class="bi bi-bell-fill"></i> <b>Nuevo pedido web #${p.numero}</b><br>${esc(p.cliente.nombre)} · ${p.items.length} producto(s) · ${money(p.total)}`, 8000);
+      });
+      if (nuevos.length) { beep(); if (state.view === 'pedidos') state.filtroPedidos = 'pendiente'; }
+    }
+    conocidos = ids;
+    // Con un formulario abierto no se redibuja de fondo, para no perder lo que se está escribiendo.
+    if ($('#modalBg').classList.contains('show')) { updateBadge(); return; }
+    render();
+  }, 150);
+});
+
+/* ---------- Ingreso y arranque ---------- */
+async function arrancar(){
+  await refresh();
+  conocidos = new Set(cache.peds.map(p => p.id));
+  render();
+}
+async function init(){
+  if (api.auth.required) {
+    const ses = await api.auth.session().catch(() => null);
+    if (!ses) { $('#login').classList.add('show'); $('#lgEmail').focus(); return; }
+    $('#userName').textContent = (ses.user.email || 'caja').split('@')[0];
+  } else {
+    $('#logoutBtn').style.display = 'none';
+  }
+  try { await arrancar(); }
+  catch(e) { console.error(e); $('#main').innerHTML = `<div class="panel"><div class="empty">No se pudo leer la base de datos.<br><br>${esc(e.message)}</div></div>`; }
+}
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  $('#lgErr').textContent = ''; $('#lgBtn').disabled = true;
+  try {
+    await api.auth.login($('#lgEmail').value.trim(), $('#lgPass').value);
+    $('#login').classList.remove('show'); $('#lgPass').value = '';
+    await init();
+  } catch(err) {
+    $('#lgErr').textContent = /invalid/i.test(err.message) ? 'Usuario o password incorrectos.' : err.message;
+  }
+  $('#lgBtn').disabled = false;
+};
+$('#logoutBtn').onclick = async () => { await api.auth.logout(); location.reload(); };
+// Atajo para volver a los datos de prueba (solo modo local): Ctrl + Shift + X.
+document.addEventListener('keydown', e => { if (api.modo === 'local' && e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'x') { api.resetDemo(); toast('Datos de prueba reiniciados.'); } });
+
+init();
+}
+</script>
+</body>
+</html>

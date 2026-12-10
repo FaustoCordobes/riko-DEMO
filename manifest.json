@@ -1,0 +1,11 @@
+{
+  "name": "Riko Sushi & Wok · Panel",
+  "short_name": "Riko Panel",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#333333",
+  "theme_color": "#23211F",
+  "icons": [
+    { "src": "https://menucarta.online/RikoSushi/images/logo-riko-dark.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

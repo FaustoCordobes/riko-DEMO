@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riko Sushi & Wok | Pedidos online · San Martín de los Andes</title>
+<meta name="description" content="Riko Sushi & Wok en San Martín de los Andes. Sushi, wok y poke bowls. Armá tu pedido online y envialo por WhatsApp.">
+<meta name="theme-color" content="#23211F">
+<meta property="og:title" content="Riko Sushi & Wok | Pedidos online">
+<meta property="og:description" content="Armá tu pedido online y envialo por WhatsApp. Delivery y take away en San Martín de los Andes.">
+<meta property="og:image" content="https://menucarta.online/RikoSushi/images/banner.jpg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+/* Paleta y forma de la carta actual de Riko (menucarta.online/RikoSushi) */
+:root{--primary:#C88A45;--secondary:#897055;--bg:#333333;--card:#2f2b29;--card2:#3a3532;--text:#D0CECC;--text2:#a59a91;--border:#4a403a;--ok:#28a745;--wa:#25D366;--danger:#dc3545}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;font-size:15px;padding-bottom:90px}
+button,input,textarea{font-family:inherit;font-size:16px}
+button{cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:8px}
+
+/* Banner + logo + título */
+.hero{position:relative;height:clamp(140px,26vw,240px);border-radius:0 0 12px 12px;overflow:hidden;background:#1d1b19 center/cover no-repeat url('https://menucarta.online/RikoSushi/images/banner.jpg')}
+.logo{position:absolute;left:20px;bottom:-44px;width:88px;height:88px;border-radius:50%;border:3px solid var(--primary);background:#111 center/cover no-repeat url('https://menucarta.online/RikoSushi/images/logo-riko-dark.png');box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.head{position:relative}
+h1{font-size:clamp(20px,3.4vw,26px);margin:52px 4px 6px;font-weight:600}
+.status{font-size:12px;color:var(--text2);margin:0 4px 10px;display:flex;align-items:center;gap:6px}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+
+/* Categorías */
+.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:5}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:25px;padding:8px 14px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.cat.active{background:var(--primary);border-color:var(--primary);color:#23211F}
+.sec-title{font-size:14px;color:var(--primary);text-transform:uppercase;font-weight:700;margin:14px 4px 8px;letter-spacing:.4px}
+
+/* Tarjetas */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;padding:0 4px}
+.card{position:relative;display:flex;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;min-height:124px;transition:border-color .2s,box-shadow .2s;text-align:left;color:inherit;width:100%}
+.card:not(.agotado){cursor:pointer}
+.card:not(.agotado):hover{border-color:var(--primary)}
+.card.in-cart{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.c-img{width:116px;height:104px;border-radius:8px;overflow:hidden;background:#1d1b19;flex:none;display:flex;align-items:center;justify-content:center;font-size:30px}
+.c-img img{width:100%;height:100%;object-fit:cover;display:block}
+.c-body{display:flex;flex-direction:column;flex:1}
+.c-name{font-weight:600;font-size:15px}
+.c-desc{font-size:12.5px;color:var(--text2);margin-top:4px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.c-foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:8px}
+.c-price{margin-left:auto;font-weight:700;font-size:17px;color:var(--primary);white-space:nowrap}
+.c-add{border:0;border-radius:16px;background:var(--primary);color:#23211F;font-size:13px;font-weight:700;padding:6px 12px;white-space:nowrap}
+.qty{display:flex;align-items:center;gap:4px;background:var(--card2);border:1px solid var(--primary);border-radius:18px;padding:2px}
+.qty button{width:30px;height:30px;border-radius:50%;border:0;background:var(--primary);color:#23211F;font-weight:800;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+
+/* ===== AGOTADO: tarjeta en gris + cartel rojo, sin poder comprar ===== */
+.card.agotado .c-img,.card.agotado .c-body{filter:grayscale(1);opacity:.5}
+.card.agotado .c-add{background:#555;color:#aaa;cursor:not-allowed}
+.ribbon{display:none;position:absolute;left:18px;top:50%;transform:translateY(-50%) rotate(-12deg);z-index:2;pointer-events:none;background:#fff;color:#dc3545;border:2px solid #dc3545;font-weight:800;letter-spacing:2px;font-size:16px;padding:4px 14px;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.card.agotado .ribbon{display:block}
+
+/* Botón flotante del carrito */
+.fab{position:fixed;right:16px;bottom:16px;z-index:20;display:none;align-items:center;gap:10px;border:0;border-radius:30px;background:var(--ok);color:#fff;font-weight:700;padding:14px 20px;box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:16px}
+.fab.show{display:flex}
+.fab .n{background:#fff;color:var(--ok);border-radius:12px;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px}
+
+/* Panel del pedido (hoja que sube desde abajo en el celular) */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:none}
+.sheet-bg.show{display:block}
+.sheet{position:fixed;z-index:31;left:50%;bottom:0;transform:translate(-50%,105%);width:min(100%,620px);max-height:92vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:16px 16px 0 0;transition:transform .25s ease}
+.sheet.show{transform:translate(-50%,0)}
+.sheet-h{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:2px solid var(--primary);background:#23211F;border-radius:16px 16px 0 0}
+.sheet-h h2{margin:0;font-size:16px;flex:1}
+.x{background:none;border:0;color:var(--text);font-size:24px;width:36px;height:36px}
+.sheet-b{overflow:auto;padding:12px 16px}
+.sheet-f{padding:12px 16px;border-top:1px solid var(--border)}
+.line{padding:10px 0;border-bottom:1px dashed var(--border)}
+.line-top{display:flex;align-items:center;gap:10px}
+.line-top .nm{flex:1;font-weight:600}
+.line-top .st{white-space:nowrap;color:var(--primary);font-weight:700}
+.line.bad .nm{color:#ff7a86;text-decoration:line-through}
+.line .warn{color:#ff7a86;font-size:12.5px;margin-top:4px}
+.nota{margin-top:6px;width:100%;background:var(--bg);border:0;border-bottom:1px solid var(--border);color:var(--text);padding:7px 8px;font-size:14px;border-radius:6px 6px 0 0}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin:12px 0 4px}
+.total b{color:var(--primary)}
+.form h3{font-size:13px;text-transform:uppercase;color:var(--text2);margin:16px 0 8px;letter-spacing:.4px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--text2);margin-bottom:4px}
+.field input,.field textarea{width:100%;background:var(--bg);border:0;border-bottom:1px solid var(--primary);color:var(--text);padding:10px;border-radius:6px 6px 0 0;outline:none}
+.field textarea{min-height:60px;resize:vertical}
+.field .err{display:none;color:#ff7a86;font-size:12.5px;margin-top:3px}
+.field.bad .err{display:block}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:12px 6px;font-weight:600;font-size:14px}
+.seg button.active{background:var(--primary);border-color:var(--primary);color:#23211F}
+.send{width:100%;border:0;border-radius:12px;background:var(--wa);color:#fff;font-weight:700;font-size:17px;padding:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.send:disabled{opacity:.5;cursor:not-allowed}
+.msg-err{color:#ff7a86;font-size:13.5px;margin:0 0 8px;display:none}
+.done{text-align:center;padding:10px 4px 6px}
+.done i.big{font-size:56px;color:var(--ok)}
+.done .num{font-size:26px;font-weight:800;color:var(--primary);margin:6px 0}
+.done a.send{text-decoration:none;margin-top:14px}
+.empty{text-align:center;color:var(--text2);padding:30px 0}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#23211F;border:1px solid var(--primary);color:var(--text);border-radius:20px;padding:10px 16px;z-index:40;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.5);white-space:nowrap}
+
+/* Pie (solo en la carta virtual) */
+footer{margin-top:28px;border-top:1px solid var(--border);padding:22px 12px 28px;text-align:center;color:var(--text2);font-size:13px}
+footer .social{display:flex;justify-content:center;gap:14px;margin:8px 0 18px;font-size:22px}
+footer .social a{color:var(--primary)}
+.owner{display:inline-flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--border);border-radius:12px;padding:12px 18px;background:var(--card)}
+.owner b{color:var(--text)}
+.owner a{display:inline-flex;align-items:center;gap:6px;background:var(--wa);color:#fff;text-decoration:none;border-radius:18px;padding:7px 14px;font-weight:600}
+
+@media (max-width:420px){ .c-img{width:96px;height:96px} .card{min-height:116px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="head">
+    <div class="hero" role="img" aria-label="Sushi de Riko"></div>
+    <div class="logo" aria-hidden="true"></div>
+  </div>
+  <h1>Riko Sushi & Wok - San Martín de los Andes.</h1>
+  <p class="status" id="status">Tocá un producto para sumarlo a tu pedido.</p>
+  <nav class="cats" id="cats"></nav>
+  <main id="menu"><p class="empty">Cargando la carta…</p></main>
+
+  <footer>
+    <div>Página oficial de Riko Sushi & Wok en San Martín de los Andes</div>
+    <div class="social">
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+      <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+    </div>
+    <div class="owner">
+      <span>Propiedad de <b>Cordobes Fausto</b></span>
+      <a href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20carta%20de%20Riko%20y%20quiero%20una%20para%20mi%20negocio" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>Contacto</a>
+    </div>
+  </footer>
+</div>
+
+<button class="fab" id="fab"><i class="bi bi-cart3"></i>Ver mi pedido <span class="n" id="fabN">0</span> <span id="fabT"></span></button>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<section class="sheet" id="sheet" aria-label="Mi pedido">
+  <div class="sheet-h"><h2 id="sheetTitle"><i class="bi bi-cart3"></i> Mi pedido</h2><button class="x" id="sheetX" aria-label="Cerrar">&times;</button></div>
+  <div class="sheet-b" id="sheetB"></div>
+  <div class="sheet-f" id="sheetF"></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/api.js"></script>
+<script>
+{
+const CFG = window.RIKO_CONFIG;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const precio = n => '$' + Number(n).toFixed(2);
+const pesos = n => '$' + Number(n).toLocaleString('es-AR', {maximumFractionDigits:2});
+
+let cats = [], prods = [], catActiva = 'all';
+// Carrito: { [producto_id]: {cantidad, nota} } — se recuerda en este celular.
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem('riko_cart') || '{}') || {}; } catch(e) { cart = {}; }
+let datos = {nombre:'', telefono:'', direccion:'', tipo:'delivery', aclaraciones:''};
+try { Object.assign(datos, JSON.parse(localStorage.getItem('riko_cliente') || '{}')); } catch(e) {}
+const guardar = () => { try { localStorage.setItem('riko_cart', JSON.stringify(cart)); localStorage.setItem('riko_cliente', JSON.stringify(datos)); } catch(e) {} };
+
+function toast(t){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
+const byId = id => prods.find(p => p.id === id);
+const lineas = () => Object.entries(cart).map(([id, v]) => ({p: byId(+id), id:+id, ...v})).filter(l => l.cantidad > 0);
+const totalCarrito = () => lineas().reduce((s, l) => s + (l.p && !l.p.agotado ? l.p.precio * l.cantidad : 0), 0);
+
+async function cargar(){
+  [cats, prods] = await Promise.all([api.categorias.list(), api.productos.list()]);
+  // Saca del carrito lo que ya no existe en la carta.
+  Object.keys(cart).forEach(id => { if (!byId(+id)) delete cart[id]; });
+  guardar(); pintar();
+}
+
+/* ---------- Carta ---------- */
+function tarjeta(p){
+  const q = cart[p.id] ? cart[p.id].cantidad : 0;
+  const ctrl = p.agotado ? `<button class="c-add" disabled>Sin stock</button>`
+    : q ? `<div class="qty"><button data-menos="${p.id}" aria-label="Quitar uno">−</button><span>${q}</span><button data-mas="${p.id}" aria-label="Sumar uno">+</button></div>`
+        : `<button class="c-add" data-mas="${p.id}">+ Agregar</button>`;
+  const img = p.imagen_url ? `<img src="${esc(p.imagen_url)}" alt="" loading="lazy" onerror="this.parentNode.textContent='🍣'">` : '';
+  return `<article class="card ${p.agotado ? 'agotado' : ''} ${q ? 'in-cart' : ''}" data-card="${p.id}" ${p.agotado ? 'aria-disabled="true"' : ''}>
+    <div class="c-img">${img || '🍣'}</div>
+    <div class="c-body">
+      <div class="c-name">${esc(p.nombre)}</div>
+      ${p.descripcion ? `<div class="c-desc">${esc(p.descripcion)}</div>` : ''}
+      <div class="c-foot">${ctrl}<div class="c-price">${precio(p.precio)}</div></div>
+    </div>
+    <span class="ribbon">AGOTADO</span>
+  </article>`;
+}
+function pintar(){
+  $('#cats').innerHTML = `<button class="cat ${catActiva==='all'?'active':''}" data-cat="all">Todas las categorías</button>` +
+    cats.map(c => `<button class="cat ${String(catActiva)===String(c.id)?'active':''}" data-cat="${c.id}">${esc(c.nombre)}</button>`).join('');
+  const grupos = cats.filter(c => catActiva === 'all' || c.id === +catActiva)
+    .map(c => ({c, ps: prods.filter(p => p.id_categoria === c.id)})).filter(g => g.ps.length);
+  $('#menu').innerHTML = grupos.length ? grupos.map(g => `<div class="sec-title">${esc(g.c.nombre)}${g.c.descripcion ? ` <span style="color:var(--text2);text-transform:none;font-weight:400">· ${esc(g.c.descripcion)}</span>` : ''}</div><div class="grid">${g.ps.map(tarjeta).join('')}</div>`).join('')
+                                     : `<p class="empty">Sin productos en esta categoría.</p>`;
+  const n = lineas().reduce((s, l) => s + l.cantidad, 0);
+  $('#fab').classList.toggle('show', n > 0); $('#fabN').textContent = n; $('#fabT').textContent = n ? '· ' + pesos(totalCarrito()) : '';
+  // Con el pedido abierto, solo se redibuja si cambió algo que lo afecta (para no cortar lo que se escribe).
+  const firma = lineas().map(l => l.id + ':' + l.cantidad + ':' + (l.p && l.p.agotado)).join('|');
+  if ($('#sheet').classList.contains('show') && !enviado && firma !== ultimaFirma) pintarPedido();
+  ultimaFirma = firma;
+}
+let ultimaFirma = '';
+function sumar(id, d){
+  const p = byId(id); if (!p) return;
+  if (p.agotado && d > 0) { toast(`${p.nombre} está agotado`); return; }
+  const l = cart[id] || {cantidad:0, nota:''};
+  l.cantidad = Math.max(0, Math.min(20, l.cantidad + d));
+  if (l.cantidad) cart[id] = l; else delete cart[id];
+  guardar(); pintar();
+  if (d > 0 && l.cantidad === 1) toast(`Agregaste ${p.nombre}`);
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-cat]'); if (c) { catActiva = c.dataset.cat; pintar(); return; }
+  const m = e.target.closest('[data-mas]'); if (m) { sumar(+m.dataset.mas, 1); return; }
+  const r = e.target.closest('[data-menos]'); if (r) { sumar(+r.dataset.menos, -1); return; }
+  const card = e.target.closest('[data-card]');
+  // Tocar la tarjeta suma uno (igual que la carta actual). Si está agotado, no hace nada.
+  if (card && !e.target.closest('.qty')) { const p = byId(+card.dataset.card); if (p && !p.agotado) sumar(p.id, 1); }
+});
+
+/* ---------- Mi pedido ---------- */
+let enviado = null;
+function abrir(){ enviado = null; ultimaFirma = ''; pintarPedido(); $('#sheet').classList.add('show'); $('#sheetBg').classList.add('show'); }
+function cerrar(){ $('#sheet').classList.remove('show'); $('#sheetBg').classList.remove('show'); if (enviado) { enviado = null; pintar(); } }
+$('#fab').onclick = abrir; $('#sheetX').onclick = cerrar; $('#sheetBg').onclick = cerrar;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+
+function pintarPedido(){
+  const ls = lineas();
+  $('#sheetTitle').innerHTML = '<i class="bi bi-cart3"></i> Mi pedido';
+  if (!ls.length) { $('#sheetB').innerHTML = '<p class="empty">No hay productos en tu pedido.</p>'; $('#sheetF').innerHTML = ''; return; }
+  const hayAgotados = ls.some(l => l.p.agotado);
+  $('#sheetB').innerHTML = `
+    <div>${ls.map(l => `
+      <div class="line ${l.p.agotado ? 'bad' : ''}">
+        <div class="line-top">
+          <span class="nm">${esc(l.p.nombre)}</span>
+          <div class="qty"><button data-menos="${l.id}" aria-label="Quitar uno">−</button><span>${l.cantidad}</span><button data-mas="${l.id}" aria-label="Sumar uno" ${l.p.agotado ? 'disabled' : ''}>+</button></div>
+          <span class="st">${pesos(l.p.precio * l.cantidad)}</span>
+        </div>
+        ${l.p.agotado ? `<div class="warn">Se agotó recién. Sacalo del pedido para poder enviarlo.</div>` : `<input class="nota" data-nota="${l.id}" maxlength="120" placeholder="Aclaración para este producto (ej: sin palta)" value="${esc(l.nota)}">`}
+      </div>`).join('')}
+    </div>
+    <div class="total"><span>Total del pedido:</span><b>${pesos(totalCarrito())}</b></div>
+    <div class="form">
+      <h3>Tus datos</h3>
+      <div class="field" id="fNom"><label>Nombre y apellido *</label><input id="iNom" autocomplete="name" value="${esc(datos.nombre)}" maxlength="60"><div class="err">Poné tu nombre.</div></div>
+      <div class="field" id="fTel"><label>Tu WhatsApp * (con característica, ej: 2944 123456)</label><input id="iTel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(datos.telefono)}" maxlength="20"><div class="err">Poné un teléfono válido para que el local te confirme.</div></div>
+      <h3>¿Cómo lo recibís?</h3>
+      <div class="seg"><button type="button" data-tipo="delivery" class="${datos.tipo==='delivery'?'active':''}"><i class="bi bi-scooter"></i> Delivery</button><button type="button" data-tipo="retiro" class="${datos.tipo==='retiro'?'active':''}"><i class="bi bi-shop"></i> Retiro en el local</button></div>
+      <div class="field" id="fDir" style="margin-top:10px;${datos.tipo==='delivery'?'':'display:none'}"><label>Dirección completa *</label><input id="iDir" autocomplete="street-address" value="${esc(datos.direccion)}" maxlength="120" placeholder="Calle, número, piso, barrio"><div class="err">Poné la dirección para el delivery.</div></div>
+      <div class="field"><label>Aclaraciones del pedido</label><textarea id="iAcl" maxlength="300" placeholder="Ej: tocar timbre 2B, pago en efectivo, llevar cambio">${esc(datos.aclaraciones)}</textarea></div>
+    </div>`;
+  $('#sheetF').innerHTML = `<p class="msg-err" id="msgErr"></p><button class="send" id="send" ${hayAgotados ? 'disabled' : ''}><i class="bi bi-whatsapp"></i>Enviar pedido por WhatsApp</button>`;
+  const bind = (sel, k) => { const el = $(sel); if (el) el.oninput = () => { datos[k] = el.value; guardar(); el.closest('.field').classList.remove('bad'); }; };
+  bind('#iNom','nombre'); bind('#iTel','telefono'); bind('#iDir','direccion'); bind('#iAcl','aclaraciones');
+  document.querySelectorAll('[data-nota]').forEach(el => el.oninput = () => { const l = cart[el.dataset.nota]; if (l) { l.nota = el.value; guardar(); } });
+  document.querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => {
+    datos.tipo = b.dataset.tipo; guardar();
+    document.querySelectorAll('[data-tipo]').forEach(x => x.classList.toggle('active', x === b));
+    $('#fDir').style.display = datos.tipo === 'delivery' ? '' : 'none';
+  });
+  $('#send').onclick = enviar;
+}
+
+function mensajeLocal(ped){
+  const L = CFG.LOCAL;
+  const lin = ped.items.map(i => `• ${i.cantidad} x ${i.nombre} — ${pesos(i.precio * i.cantidad)}${i.nota ? `\n   ↳ ${i.nota}` : ''}`).join('\n');
+  return `🍣 *NUEVO PEDIDO #${ped.numero}* — ${L}\n\n` +
+    `*Nombre:* ${datos.nombre.trim()}\n*Teléfono:* ${datos.telefono.trim()}\n` +
+    `*Entrega:* ${datos.tipo === 'delivery' ? 'Delivery a ' + datos.direccion.trim() : 'Retiro en el local'}\n\n` +
+    `*PRODUCTOS*\n${lin}\n` +
+    (datos.aclaraciones.trim() ? `\n*Aclaraciones:* ${datos.aclaraciones.trim()}\n` : '') +
+    `\n*TOTAL: ${pesos(ped.total)}*\n\nQuedo a la espera de la confirmación y la demora. ¡Gracias!`;
+}
+
+async function enviar(){
+  const nom = datos.nombre.trim(), tel = datos.telefono.replace(/\D/g,''), dir = datos.direccion.trim();
+  $('#fNom').classList.toggle('bad', !nom);
+  $('#fTel').classList.toggle('bad', tel.length < 8);
+  $('#fDir').classList.toggle('bad', datos.tipo === 'delivery' && !dir);
+  if (!nom || tel.length < 8 || (datos.tipo === 'delivery' && !dir)) { const b = document.querySelector('.field.bad input'); if (b) b.focus(); return; }
+
+  // Se abre la pestaña de WhatsApp en este mismo toque para que el navegador no la bloquee.
+  let win = null;
+  try { win = window.open('about:blank', '_blank'); } catch(e) {}
+  $('#send').disabled = true; $('#send').innerHTML = '<i class="bi bi-hourglass-split"></i> Enviando…';
+  $('#msgErr').style.display = 'none';
+  try {
+    const ped = await api.pedidos.create({
+      cliente: {nombre: nom, telefono: tel, direccion: datos.tipo === 'delivery' ? dir : ''},
+      tipo_entrega: datos.tipo, aclaraciones: datos.aclaraciones,
+      items: lineas().map(l => ({producto_id: l.id, nombre: l.p.nombre, precio: l.p.precio, cantidad: l.cantidad, nota: (l.nota || '').trim()}))
+    });
+    const link = `https://wa.me/${CFG.WHATSAPP_PEDIDOS}?text=${encodeURIComponent(mensajeLocal(ped))}`;
+    if (win && !win.closed) win.location.href = link;
+    enviado = ped; cart = {}; datos.aclaraciones = ''; guardar();
+    $('#sheetTitle').innerHTML = '<i class="bi bi-check-circle"></i> Pedido enviado';
+    $('#sheetB').innerHTML = `<div class="done">
+      <i class="bi bi-check-circle-fill big"></i>
+      <div>Tu pedido es el</div><div class="num">#${ped.numero}</div>
+      <p>Total <b style="color:var(--primary)">${pesos(ped.total)}</b>. El local lo va a confirmar por WhatsApp y te va a decir la demora.</p>
+      <p style="color:var(--text2);font-size:13px">Si WhatsApp no se abrió solo, tocá el botón para mandar el resumen.</p>
+      <a class="send" href="${esc(link)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>Abrir WhatsApp</a>
+    </div>`;
+    $('#sheetF').innerHTML = `<button class="send" style="background:var(--card2);color:var(--text)" id="otra">Hacer otro pedido</button>`;
+    $('#otra').onclick = cerrar;
+    pintar();
+  } catch(e) {
+    if (win) try { win.close(); } catch(_) {}
+    console.error(e);
+    const msg = String(e.message || e);
+    if (/AGOTADO/i.test(msg)) { await cargar().catch(()=>{}); $('#msgErr').textContent = 'Un producto se agotó recién. Lo marcamos en rojo: sacalo y volvé a enviar.'; }
+    else $('#msgErr').textContent = 'No se pudo enviar el pedido. Revisá tu conexión y probá de nuevo. (' + msg + ')';
+    $('#msgErr').style.display = 'block';
+    $('#send').disabled = false; $('#send').innerHTML = '<i class="bi bi-whatsapp"></i>Enviar pedido por WhatsApp';
+  }
+}
+
+/* ---------- En vivo: si el local marca algo agotado, se ve al instante ---------- */
+let t = null;
+api.subscribe(ev => {
+  if (ev.tabla === 'pedidos') return;
+  clearTimeout(t); t = setTimeout(() => cargar().catch(console.error), 200);
+});
+cargar().catch(e => { console.error(e); $('#menu').innerHTML = `<p class="empty">No se pudo cargar la carta. Probá de nuevo en unos segundos.</p>`; });
+}
+</script>
+</body>
+</html>
