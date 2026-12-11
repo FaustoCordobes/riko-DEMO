@@ -173,10 +173,10 @@ ul.items li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;bor
 <div id="toasts"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script>window.RIKO_CONFIG.TABLAS_EN_VIVO = ['pedidos', 'gastos', 'gastos_fijos'];</script>
-<script src="js/seed.js?v=6"></script>
-<script src="js/api.js?v=6"></script>
+<script src="js/seed.js?v=7"></script>
+<script src="js/api.js?v=7"></script>
 <script>
 {
 const {MEDIOS_PAGO, CATEGORIAS_GASTO, MEDIOS_GASTO} = window.RIKO_LISTAS;
@@ -301,7 +301,7 @@ function renderResumen(){
   const punts = ped.map(puntualidad).filter(x => x && x.dif !== null);
   const aTiempo = punts.filter(x => x.dif <= 0).length;
   const prods = {};
-  ped.forEach(p => p.items.forEach(i => { prods[i.nombre] = prods[i.nombre] || {n:0, v:0}; prods[i.nombre].n += i.cantidad; prods[i.nombre].v += i.cantidad * i.precio; }));
+  ped.forEach(p => p.items.forEach(i => { prods[i.nombre] = prods[i.nombre] || {n:0, v:0}; prods[i.nombre].n += Number(i.cantidad); prods[i.nombre].v += Number(i.subtotal ?? i.cantidad * i.precio); }));
   const top = Object.entries(prods).sort((x,y) => y[1].n - x[1].n).slice(0, 8);
   $('#main').innerHTML = `<div class="panel">
     ${barraPeriodo()}
@@ -327,7 +327,7 @@ function renderResumen(){
         <p class="note" style="margin:10px 0 0">${punts.length ? `<b style="color:var(--text)">${aTiempo} de ${punts.length}</b> pedidos salieron a tiempo (${Math.round(aTiempo / punts.length * 100)}%). Demora promedio frente a lo prometido: <b style="color:var(--text)">${(() => { const m = Math.round(sum(punts, x => x.dif) / punts.length); return m > 0 ? m + ' min tarde' : Math.abs(m) + ' min antes'; })()}</b>.` : 'Todavía no hay pedidos marcados como listos para medir la puntualidad.'}</p>
       </div>
       <div class="box"><h3>Más vendidos</h3>
-        ${top.length ? `<table class="list"><thead><tr><th>Producto</th><th class="r">Unid.</th><th class="r">Importe</th></tr></thead><tbody>${top.map(([n, x]) => `<tr><td class="wrap">${esc(n)}</td><td class="r">${x.n}</td><td class="r">${money(x.v)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty" style="padding:12px">Nada en este período.</p>'}
+        ${top.length ? `<table class="list"><thead><tr><th>Producto</th><th class="r">Unid.</th><th class="r">Importe</th></tr></thead><tbody>${top.map(([n, x]) => `<tr><td class="wrap">${esc(n)}</td><td class="r">${RIKO_UTIL.fmtCant(x.n)}</td><td class="r">${money(x.v)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty" style="padding:12px">Nada en este período.</p>'}
       </div>
     </div>
   </div>`;
@@ -395,7 +395,7 @@ function detalleComanda(p){
       ${p.listo_at ? `<li>Salió / lista para retirar <span>${hora(p.listo_at)}${pu && pu.dif !== null ? (pu.dif <= 0 ? ' · a tiempo' : ' · ' + pu.dif + ' min tarde') : ''}</span></li>` : ''}
       ${p.cancelado_at ? `<li>Cancelada <span>${hora(p.cancelado_at)}${p.motivo_cancelacion ? ' · ' + esc(p.motivo_cancelacion) : ''}</span></li>` : ''}
     </ul>
-    <ul class="items">${p.items.map(i => `<li><span>${i.cantidad} × ${esc(i.nombre)}${i.nota ? `<br><small style="color:var(--primary)">↳ ${esc(i.nota)}</small>` : ''}</span><span>${money2(i.precio * i.cantidad)}</span></li>`).join('')}</ul>
+    <ul class="items">${p.items.map(i => `<li><span>${RIKO_UTIL.fmtCant(i.cantidad)} × ${esc(i.nombre)}${i.opciones ? `<br><small style="color:#f3c58f;font-weight:700;text-transform:uppercase">${esc(i.opciones)}</small>` : ''}${i.nota ? `<br><small style="color:var(--primary)">↳ ${esc(i.nota)}</small>` : ''}</span><span>${money2(i.subtotal ?? i.precio * i.cantidad)}</span></li>`).join('')}</ul>
     <p style="display:flex;justify-content:space-between;font-weight:700;font-size:16px"><span>Total</span><span style="color:var(--primary)">${money2(p.total)}</span></p>
     <p class="note">${esc(p.cliente.nombre)} · ${esc(p.cliente.telefono)} · ${p.tipo_entrega === 'delivery' ? 'Delivery a ' + esc(p.cliente.direccion) : 'Retiro en el local'} · Pagó con ${MEDIOS_PAGO[p.medio_pago] || '—'}${p.aclaraciones ? '<br>Aclaración: ' + esc(p.aclaraciones) : ''}</p>`);
 }

@@ -96,6 +96,18 @@ input,select,textarea{font-family:inherit;font-size:14px}
 .items li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--border)}
 .items li:last-child{border-bottom:0}
 .items .nota{display:block;color:var(--primary);font-size:12px;font-style:italic}
+.items .opc{display:inline-block;margin-top:3px;background:var(--primary);color:#23211F;border-radius:5px;padding:1px 7px;font-size:12px;font-weight:800;text-transform:uppercase}
+.items .pz{color:var(--text2);font-size:11.5px}
+.sub-h{margin:10px 0 6px 4px;font-size:12.5px;font-weight:700;color:var(--text)}
+.badge-s{display:inline-block;margin:3px 4px 0 0;border:1px solid var(--primary);color:var(--primary);border-radius:6px;padding:0 6px;font-size:11px;font-weight:600}
+.field label.chk{display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px;color:var(--text);margin:4px 0 8px;cursor:pointer}
+.field .chk input{width:20px;height:20px;flex:none;padding:0;accent-color:var(--primary)}
+.opc-ed{border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--bg)}
+.opc-ed .row2{display:flex;gap:6px;align-items:center}
+.opc-ed input{flex:1}
+.opc-add{display:flex;gap:6px;flex-wrap:wrap}
+.s-opc{display:inline-block;margin-top:4px;border:1px solid var(--primary);color:#f3c58f;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600}
+.s-media{font-size:11px;color:var(--text2);text-align:right}
 .aclar{margin-top:6px;padding:6px 8px;border-left:3px solid var(--primary);background:rgba(200,138,69,.08);font-size:12px}
 .order-f{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--border);flex-wrap:wrap}
 .order-f .total{font-size:16px;font-weight:700;margin-right:auto}
@@ -164,7 +176,8 @@ table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bo
 .s-card .s-name{font-weight:600;font-size:14px;color:#D0CECC}
 .s-card .s-desc{font-size:12px;color:#a59a91;margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .s-card .s-foot{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:8px}
-.s-card .s-price{margin-left:auto;font-weight:700;font-size:16px;color:#C88A45;white-space:nowrap}
+.s-card .s-foot>div:last-child{margin-left:auto;text-align:right}
+.s-card .s-price{font-weight:700;font-size:16px;color:#C88A45;white-space:nowrap}
 .s-card .s-add{border:0;border-radius:15px;background:#C88A45;color:#23211F;font-size:12px;font-weight:700;padding:5px 12px;white-space:nowrap}
 .s-card .s-add:disabled{background:#555;color:#999;cursor:not-allowed}
 .s-card .ribbon{left:16px;top:50%;transform:translateY(-50%) rotate(-12deg);font-size:15px;padding:4px 14px}
@@ -276,9 +289,9 @@ table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bo
 
 <!-- Librería de Supabase, configuración, datos de prueba y capa de API -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=5"></script>
-<script src="js/seed.js?v=5"></script>
-<script src="js/api.js?v=5"></script>
+<script src="config.js?v=7"></script>
+<script src="js/seed.js?v=7"></script>
+<script src="js/api.js?v=7"></script>
 <script>
 /* ==========================================================
    PANEL — interfaz (usa solo window.api, nunca la base directo)
@@ -290,6 +303,10 @@ const $$ = s => document.querySelectorAll(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => '$ ' + Number(n).toLocaleString('es-AR', {minimumFractionDigits:2, maximumFractionDigits:2});
 const hora = iso => iso ? new Date(iso).toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit', hour12:false}) : '';
+const { fmtCant, subtotalDe } = window.RIKO_UTIL;
+// Línea de comanda: cantidad (con ½), piezas si es roll, opciones bien marcadas y nota.
+const esRollItem = i => Number(i.cantidad) % 1 !== 0 || cache.prods.some(p => p.id === i.producto_id && p.permite_media);
+const itemLi = (i, alReves) => `<li><span>${alReves ? `${esc(i.nombre)} x (${fmtCant(i.cantidad)})` : `${fmtCant(i.cantidad)} × ${esc(i.nombre)}`}${esRollItem(i) ? ` <span class="pz">(${Number(i.cantidad) * 10} piezas)</span>` : ''}${i.opciones ? `<br><span class="opc">${esc(i.opciones)}</span>` : ''}${i.nota ? `<span class="nota">↳ ${esc(i.nota)}</span>` : ''}</span><span>${money(i.subtotal ?? i.precio * i.cantidad)}</span></li>`;
 const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false}) : '';
 const hace = iso => { const m = Math.round((Date.now() - new Date(iso))/60000); return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m/60)} h ${m%60} min`; };
 const ICONO = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:26px">🍣</div>`;
@@ -433,7 +450,7 @@ function orderCard(p){
         ${p.aclaraciones ? `<div class="aclar"><b>Aclaración:</b> ${esc(p.aclaraciones)}</div>` : ''}
       </div>
       <ul class="items">
-        ${p.items.map(i => `<li><span>${i.cantidad} × ${esc(i.nombre)}${i.nota ? `<span class="nota">↳ ${esc(i.nota)}</span>` : ''}</span><span>${money(i.precio*i.cantidad)}</span></li>`).join('')}
+        ${p.items.map(i => itemLi(i)).join('')}
       </ul>
     </div>
     <div class="order-f">
@@ -544,7 +561,7 @@ function detalleVenta(p){
   openModal(`Pedido web #${p.numero}`, `
     <div class="two meta" style="margin-bottom:10px"><div>Ingresado:<br><b style="color:var(--text)">${fechaHora(p.creado_at)}</b></div><div>Confirmado:<br><b style="color:var(--text)">${fechaHora(p.confirmado_at)}</b></div></div>
     <p style="text-align:center;text-transform:uppercase;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 0">${p.tipo_entrega === 'delivery' ? 'Delivery · ' + esc(p.cliente.direccion) : 'Retira en el local'}</p>
-    <ul class="items">${p.items.map(i => `<li><span>${esc(i.nombre)} x (${i.cantidad})${i.nota ? `<span class="nota">↳ ${esc(i.nota)}</span>` : ''}</span><span>${money(i.precio*i.cantidad)}</span></li>`).join('')}</ul>
+    <ul class="items">${p.items.map(i => itemLi(i, true)).join('')}</ul>
     ${p.aclaraciones ? `<div class="aclar">${esc(p.aclaraciones)}</div>` : ''}
     <p style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;border-top:1px solid var(--border);padding-top:8px"><span>Importe final:</span><span style="color:var(--primary)">${money(p.total)}</span></p>
     <p class="meta">${esc(p.cliente.nombre)} · ${esc(formatTel(p.cliente.telefono))} · Pagó con ${RIKO_LISTAS.MEDIOS_PAGO[p.medio_pago] || 'Efectivo'}</p>
@@ -566,9 +583,11 @@ function renderMenu(){
         <span class="meta">${prods.length} productos · <b style="color:#ff7a86">${agot} agotados</b></span>
       </div>
       ${cats.map(c => {
-        const ps = visibles.filter(p => p.id_categoria === c.id);
+        const ps = visibles.filter(p => p.id_categoria === c.id).sort((a, b) => (a.orden - b.orden) || (a.id - b.id));
         if (!ps.length) return '';
-        return `<div class="cat-h">${esc(c.nombre)} <span class="meta">${ps.length}</span></div>` + ps.map(prodRow).join('');
+        const subs = [...new Set(ps.map(p => p.subcategoria || ''))];
+        return `<div class="cat-h">${esc(c.nombre)} <span class="meta">${ps.length}</span></div>` +
+          subs.map(sb => (sb ? `<div class="sub-h">${esc(sb)}</div>` : '') + ps.filter(p => (p.subcategoria || '') === sb).map(prodRow).join('')).join('');
       }).join('') || `<div class="empty">Nada para mostrar</div>`}
     </div>`;
   const f = $('#fMenu');
@@ -590,7 +609,7 @@ function prodRow(p){
       <span class="lbl-on">Disponible</span><span class="lbl-off">Agotado</span>
     </label>
     <div class="thumb"><div class="grey" style="width:100%;height:100%">${imgTag(p.imagen_url, p.nombre)}</div></div>
-    <div class="info grey"><b>${esc(p.nombre)}</b><small>${esc(p.descripcion || 'Sin descripción')}</small></div>
+    <div class="info grey"><b>${esc(p.nombre)}</b><small>${esc(p.descripcion || 'Sin descripción')}</small>${p.permite_media ? `<span class="badge-s">½ roll ${money(p.precio_media)}</span>` : ''}${(p.opciones || []).length ? `<span class="badge-s"><i class="bi bi-sliders"></i> ${esc(p.opciones.flatMap(g => g.items).join(' · '))}</span>` : ''}</div>
     <div class="price grey">${money(p.precio)}</div>
     <div class="acts">
       <button class="icon-btn" data-edit="${p.id}" title="Editar"><i class="bi bi-pencil"></i></button>
@@ -601,7 +620,9 @@ function prodRow(p){
 }
 function modalProducto(p){
   const cats = cache.cats, nuevo = !p;
-  const d = p || {nombre:'', id_categoria:cats[0] && cats[0].id, descripcion:'', precio:'', imagen_url:'', agotado:false};
+  const d = p || {nombre:'', id_categoria:cats[0] && cats[0].id, descripcion:'', precio:'', imagen_url:'', agotado:false, subcategoria:'', permite_media:false, precio_media:null, opciones:[]};
+  let grupos = JSON.parse(JSON.stringify(d.opciones || []));
+  const secciones = [...new Set(cache.prods.map(x => x.subcategoria).filter(Boolean))];
   openModal(nuevo ? 'Nuevo producto' : 'Editar producto', `
     <div class="prod-form">
       <div>
@@ -611,6 +632,20 @@ function modalProducto(p){
           <div class="field" id="fPre"><label>Precio ($)</label><input id="pPre" type="number" min="0" step="100" value="${esc(d.precio)}"><div class="err">Poné un precio mayor a 0.</div></div>
         </div>
         <div class="field"><label>Descripción</label><textarea id="pDes" maxlength="300">${esc(d.descripcion)}</textarea></div>
+        <div class="two">
+          <div class="field"><label>Sección dentro de la categoría (opcional)</label><input id="pSub" list="pSubs" value="${esc(d.subcategoria || '')}" maxlength="40" placeholder="Ej: Rolls Clásicos"><datalist id="pSubs">${secciones.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+          <div class="field" id="fMed"><label>Medias porciones (precio de ½ abajo)</label><label class="chk"><input type="checkbox" id="pMedia" ${d.permite_media ? 'checked' : ''}> Se vende también por ½ (ej: ½ roll)</label>
+            <input id="pPreMed" type="number" min="0" step="100" placeholder="Precio de ½ ($)" value="${d.precio_media ?? ''}" style="${d.permite_media ? '' : 'display:none'}"><div class="err">Poné el precio de la mitad.</div></div>
+        </div>
+        <div class="field"><label>Opciones para que el cliente marque (ej: sin TACC, quitar ingredientes)</label>
+          <div id="pOpc"></div>
+          <div class="opc-add">
+            <button type="button" class="btn ghost" data-preset="tacc">+ Sin TACC</button>
+            <button type="button" class="btn ghost" data-preset="quitar">+ Quitar ingredientes</button>
+            <button type="button" class="btn ghost" data-preset="vacio">+ Otro grupo</button>
+          </div>
+          <div class="meta">Separá las opciones con comas. Se muestran como casillas grandes al tocar el plato en la tienda.</div>
+        </div>
         <div class="field"><label>Imagen (link)</label><input id="pImg" value="${esc(d.imagen_url)}" placeholder="https://..."></div>
         <div class="field"><label>O subir una foto</label><input id="pFile" type="file" accept="image/*"><div class="meta" id="pUp"></div></div>
         <label class="switch"><input type="checkbox" id="pDisp" ${d.agotado ? '' : 'checked'}><span class="track"></span><span class="lbl-on">Disponible</span><span class="lbl-off">Agotado</span></label>
@@ -618,10 +653,26 @@ function modalProducto(p){
       <div><p class="preview-note">Así se ve en la tienda:</p><div id="pPrev"></div></div>
     </div>
   `, `<button class="btn ghost" data-close>Volver</button><button class="btn ok" id="pSave"><i class="bi bi-check2"></i>Confirmar</button>`, true);
-  const leer = () => ({ nombre: $('#pNom').value.trim(), id_categoria: +$('#pCat').value, descripcion: $('#pDes').value.trim(),
-    precio: Number($('#pPre').value), imagen_url: $('#pImg').value.trim(), agotado: !$('#pDisp').checked });
+  const limpiarGrupos = () => grupos.map(g => ({ titulo: String(g.titulo || '').trim(), items: [...new Set((g.items || []).map(x => String(x).trim()).filter(Boolean))] })).filter(g => g.titulo && g.items.length);
+  const leer = () => { const media = $('#pMedia').checked; return { nombre: $('#pNom').value.trim(), id_categoria: +$('#pCat').value, descripcion: $('#pDes').value.trim(),
+    precio: Number($('#pPre').value), imagen_url: $('#pImg').value.trim(), agotado: !$('#pDisp').checked,
+    subcategoria: $('#pSub').value.trim(), permite_media: media, precio_media: media && $('#pPreMed').value !== '' ? Number($('#pPreMed').value) : null,
+    opciones: limpiarGrupos() }; };
+  const pintarOpc = () => {
+    $('#pOpc').innerHTML = grupos.map((g, i) => `<div class="opc-ed">
+      <div class="row2"><input data-gt="${i}" value="${esc(g.titulo)}" placeholder="Título (ej: Si querés, podés elegir sin TACC)" maxlength="80"><button type="button" class="icon-btn del" data-gdel="${i}" title="Quitar grupo"><i class="bi bi-trash3"></i></button></div>
+      <input data-gi="${i}" value="${esc((g.items || []).join(', '))}" placeholder="Opciones separadas por coma (ej: sin rocoto, sin lima)" style="margin-top:6px;width:100%">
+    </div>`).join('');
+    $$('[data-gt]').forEach(el => el.oninput = () => { grupos[+el.dataset.gt].titulo = el.value; prev(); });
+    $$('[data-gi]').forEach(el => el.oninput = () => { grupos[+el.dataset.gi].items = el.value.split(','); prev(); });
+    $$('[data-gdel]').forEach(el => el.onclick = () => { grupos.splice(+el.dataset.gdel, 1); pintarOpc(); prev(); });
+  };
+  const PRESETS = { tacc: {titulo:'Si querés, podés elegir sin TACC', items:['sin TACC']}, quitar: {titulo:'Si querés, podés quitar algún ingrediente', items:[]}, vacio: {titulo:'', items:[]} };
+  $$('[data-preset]').forEach(b => b.onclick = () => { grupos.push(JSON.parse(JSON.stringify(PRESETS[b.dataset.preset]))); pintarOpc(); prev(); const ins = $$('#pOpc [data-gi]'); if (ins.length) ins[ins.length - 1].focus(); });
+  $('#pMedia').onchange = () => { $('#pPreMed').style.display = $('#pMedia').checked ? '' : 'none'; if ($('#pMedia').checked && $('#pPreMed').value === '' && $('#pPre').value) $('#pPreMed').value = Math.round(Number($('#pPre').value) / 2); prev(); };
   const prev = () => { $('#pPrev').innerHTML = storeCard(Object.assign({id:0}, leer()), true); };
-  ['#pNom','#pPre','#pDes','#pImg','#pCat'].forEach(s => $(s).addEventListener('input', prev));
+  ['#pNom','#pPre','#pDes','#pImg','#pCat','#pPreMed'].forEach(s => $(s).addEventListener('input', prev));
+  pintarOpc();
   $('#pDisp').addEventListener('change', prev);
   $('#pFile').onchange = async () => {
     const f = $('#pFile').files[0]; if (!f) return;
@@ -634,8 +685,9 @@ function modalProducto(p){
   prev();
   $('#pSave').onclick = async () => {
     const v = leer();
-    $('#fNom').classList.toggle('bad', !v.nombre); $('#fPre').classList.toggle('bad', !(v.precio > 0));
-    if (!v.nombre || !(v.precio > 0)) return;
+    const malMedia = v.permite_media && !(v.precio_media > 0);
+    $('#fNom').classList.toggle('bad', !v.nombre); $('#fPre').classList.toggle('bad', !(v.precio > 0)); $('#fMed').classList.toggle('bad', malMedia);
+    if (!v.nombre || !(v.precio > 0) || malMedia) return;
     $('#pSave').disabled = true;
     const r = await safe(() => nuevo ? api.productos.create(v) : api.productos.update(p.id, v), `Producto <b>${esc(v.nombre)}</b> ${nuevo ? 'agregado' : 'guardado'}.`);
     if (r) closeModal(); else $('#pSave').disabled = false;
@@ -657,9 +709,10 @@ function storeCard(p, preview){
     <div class="s-body grey">
       <div class="s-name">${esc(p.nombre || 'Nombre del producto')}</div>
       ${p.descripcion ? `<div class="s-desc">${esc(p.descripcion)}</div>` : ''}
+      ${(p.opciones || []).length && !p.agotado ? `<div class="s-opc"><i class="bi bi-sliders"></i> Podés pedirlo ${esc(p.opciones.flatMap(g => g.items).join(', '))}</div>` : ''}
       <div class="s-foot">
         <button class="s-add" ${p.agotado ? 'disabled' : ''} tabindex="-1">${p.agotado ? 'Sin stock' : '+ Agregar'}</button>
-        <div class="s-price">$${Number(p.precio || 0).toFixed(2)}</div>
+        <div><div class="s-price">$${Number(p.precio || 0).toFixed(2)}</div>${p.permite_media && p.precio_media ? `<div class="s-media">½ roll $${Number(p.precio_media).toFixed(2)}</div>` : ''}</div>
       </div>
     </div>
     <span class="ribbon">AGOTADO</span>

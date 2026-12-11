@@ -24,11 +24,46 @@ const SEED_RAW = [[21,3,"10 Piezas","",21000,"combo10.jpg"],[94,3,"100 Piezas","
 const AGOTADOS_DEMO = [16, 72]; // Rabas y Poke Shrimp arrancan agotados para mostrar el estilo
 const SEED_PRODUCTOS = SEED_RAW.map((r, i) => ({
   id: r[0], id_categoria: r[1], nombre: r[2], descripcion: r[3], precio: r[4],
-  imagen_url: r[5] ? IMG_BASE + r[5] : '', agotado: AGOTADOS_DEMO.includes(r[0]), orden: i
+  imagen_url: r[5] ? IMG_BASE + r[5] : '', agotado: AGOTADOS_DEMO.includes(r[0]), orden: i,
+  subcategoria: '', permite_media: false, precio_media: null, opciones: []
 }));
 
+/* ---- Carta como la impresa (lo mismo que hace supabase/carta.sql) ---- */
+(function () {
+  const ORDEN_CAT = {2:1, 8:2, 10:3, 1:4, 5:5, 7:6, 3:7, 11:8, 12:9};
+  SEED_CATEGORIAS.forEach(c => { c.orden = ORDEN_CAT[c.id] || c.orden; });
+  const P = id => SEED_PRODUCTOS.find(p => p.id === id);
+  const ROLLS = {
+    'Rolls Nómade': [36, 37, 38, 39, 40, 41, 'YUCO', 42],
+    'Rolls Clásicos': [44, 45, 46, 47, 48, 50],
+    'Rolls Tradicionales': [51, 52, 53, 54],
+    'Rolls Vegetarianos': [55, 56, 57, 58, 103],
+    'Hot Rolls': [60, 61, 62]
+  };
+  SEED_PRODUCTOS.push({ id: 117, id_categoria: 7, nombre: 'Yuco Maki', precio: 23000, imagen_url: '', agotado: false,
+    descripcion: 'Arroz, langostinos rebozados en panko, verdeo. Por fuera trucha flambeada y chimichurri de almendras trufadas' });
+  let n = 1;
+  Object.entries(ROLLS).forEach(([sub, ids], k) => ids.forEach((id, j) => {
+    const p = P(id === 'YUCO' ? 117 : id);
+    Object.assign(p, { subcategoria: sub, orden: k * 10 + j + 1, permite_media: true, precio_media: Math.round(p.precio / 2), opciones: [] });
+  }));
+  Object.assign(P(43), { id_categoria: 5 });   // la degustación de nigiris va en Sushi (6 piezas)
+
+  const QUITAR = { titulo: 'Si querés, podés quitar algún ingrediente', items: ['sin rocoto', 'sin lima', 'sin cilantro'] };
+  const TACC = { titulo: 'Si querés, podés elegir sin TACC', items: ['sin TACC'] };
+  Object.assign(P(66), { precio: 26500, descripcion: 'Salteado de langostinos y cerdo, rocoto, cilantro, mix vegetales y ralladura lima.', opciones: [QUITAR, TACC] });
+  Object.assign(P(68), { precio: 27500, descripcion: 'Salteado de arroz, mix de vegetales en juliana, brotes de soja y aceite de sesamo.' });
+  const IMG = 'https://faustocordobes.github.io/riko-DEMO/img/';
+  SEED_PRODUCTOS.push(
+    { id: 119, id_categoria: 8, nombre: 'Chow Fan Veggie con Tofu', descripcion: 'Salteado de arroz, mix vegetales y tofu.', precio: 26500,
+      imagen_url: IMG + 'chow-fan-veggie-tofu.jpg', agotado: false, orden: 26, subcategoria: '', permite_media: false, precio_media: null, opciones: [TACC] },
+    { id: 120, id_categoria: 8, nombre: 'Chow Mein con Tofu', descripcion: 'Fideos de arroz, vegetales, mix sesamo y cebollin.', precio: 26500,
+      imagen_url: IMG + 'chow-mein-tofu.jpg', agotado: false, orden: 30, subcategoria: '', permite_media: false, precio_media: null, opciones: [TACC] });
+  SEED_PRODUCTOS.forEach(p => { if (p.subcategoria == null) p.subcategoria = ''; });
+})();
+
 // Pedido = { id, numero, origen, estado, cliente:{nombre,telefono,direccion}, tipo_entrega,
-//            items:[{producto_id,nombre,precio,cantidad,nota}], aclaraciones, total,
+//            items:[{producto_id,nombre,precio,cantidad,nota,opciones,subtotal}], aclaraciones, total,
 //            creado_at, confirmado_at, listo_at, cancelado_at, demora_min, motivo_cancelacion }
 // Estados: 'pendiente' | 'confirmado' | 'listo' | 'cancelado'
 const ESTADOS = {
@@ -49,16 +84,18 @@ function telDemo(i){ return '54911000000' + String(10 + i).slice(-2); }
 
 function buildSeedPedidos(){
   const P = id => SEED_PRODUCTOS.find(p => p.id === id);
-  const it = (id, cant, nota='') => { const p = P(id); return {producto_id:id, nombre:p.nombre, precio:p.precio, cantidad:cant, nota}; };
+  const it = (id, cant, nota='', opciones='') => { const p = P(id);
+    const subtotal = Math.floor(cant) * p.precio + (cant % 1 ? p.precio_media : 0);
+    return {producto_id:id, nombre:p.nombre, precio:p.precio, cantidad:cant, nota, opciones, subtotal}; };
   const mk = (n, estado, mins, cli, items, aclar, extra={}) => {
-    const total = items.reduce((s,x)=>s + x.precio*x.cantidad, 0);
+    const total = items.reduce((s,x)=>s + x.subtotal, 0);
     return Object.assign({id:'p'+n, numero:n, origen:'web', estado, cliente:cli, tipo_entrega: cli.direccion ? 'delivery' : 'retiro',
       items, aclaraciones:aclar, total, medio_pago:['efectivo','transferencia','mercadopago'][n % 3], creado_at:minsAgo(mins), confirmado_at:null, listo_at:null, cancelado_at:null, demora_min:null, motivo_cancelacion:''}, extra);
   };
   return [
-    mk(1031,'pendiente',3,{nombre:'Mariana López',telefono:telDemo(1),direccion:'Gral. Roca 850'},[it(44,2,'una sin sésamo'),it(69,1),it(83,2)],'Tocar timbre 2B'),
+    mk(1031,'pendiente',3,{nombre:'Mariana López',telefono:telDemo(1),direccion:'Gral. Roca 850'},[it(44,1.5,'sin sésamo'),it(51,0.5),it(66,1,'','sin cilantro, sin TACC'),it(83,2)],'Tocar timbre 2B'),
     mk(1030,'pendiente',7,{nombre:'Benjamín Ruiz',telefono:telDemo(2),direccion:''},[it(24,1),it(75,2)],'Retira en el local'),
-    mk(1029,'confirmado',22,{nombre:'Melisa Gómez',telefono:telDemo(3),direccion:'Elordi 345'},[it(113,1),it(17,1,'salsa aparte')],'',{confirmado_at:minsAgo(20),demora_min:40}),
+    mk(1029,'confirmado',22,{nombre:'Melisa Gómez',telefono:telDemo(3),direccion:'Elordi 345'},[it(119,1,'','sin TACC'),it(17,1,'salsa aparte')],'',{confirmado_at:minsAgo(20),demora_min:40}),
     mk(1028,'confirmado',35,{nombre:'Tomás Herrera',telefono:telDemo(4),direccion:'Belgrano 760'},[it(41,1),it(38,1),it(96,2)],'Pago en efectivo',{confirmado_at:minsAgo(33),demora_min:45}),
     mk(1027,'listo',70,{nombre:'Carla Funes',telefono:telDemo(5),direccion:''},[it(71,2)],'',{confirmado_at:minsAgo(68),listo_at:minsAgo(40),demora_min:30}),
     mk(1026,'listo',110,{nombre:'Juana Peralta',telefono:telDemo(6),direccion:'Villegas 980'},[it(23,1),it(80,1)],'',{confirmado_at:minsAgo(108),listo_at:minsAgo(70),demora_min:40}),
