@@ -133,7 +133,7 @@ ul.items li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;bor
 #toasts{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;flex-direction:column;gap:8px}
 .toast{background:var(--side);border:1px solid var(--primary);border-left:5px solid var(--primary);border-radius:10px;padding:12px 14px;max-width:340px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 
-@media (max-width:860px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .grid2{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:860px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important} .grid2{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:760px){
   :root{--side-w:0px}
   body{overflow:auto}
@@ -173,10 +173,10 @@ ul.items li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;bor
 <div id="toasts"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script>window.RIKO_CONFIG.TABLAS_EN_VIVO = ['pedidos', 'gastos', 'gastos_fijos'];</script>
-<script src="js/seed.js?v=5"></script>
-<script src="js/api.js?v=5"></script>
+<script src="js/seed.js?v=6"></script>
+<script src="js/api.js?v=6"></script>
 <script>
 {
 const {MEDIOS_PAGO, CATEGORIAS_GASTO, MEDIOS_GASTO} = window.RIKO_LISTAS;
@@ -451,38 +451,68 @@ function modalGasto(g){
   };
 }
 
-/* ---------- GASTOS FIJOS ---------- */
+/* ---------- GASTOS FIJOS (separados por apartado) ---------- */
+const APARTADOS_FIJOS = [
+  {cat:'sueldos',   titulo:'Sueldos',   icono:'bi-people',          boton:'Agregar sueldo',   detalle:'Empleado y puesto', ejemplo:'Ej: Juan Pérez · cocinero', vacio:'Todavía no cargaste sueldos.'},
+  {cat:'alquiler',  titulo:'Alquiler',  icono:'bi-house-door',      boton:'Agregar alquiler', detalle:'Detalle',           ejemplo:'Ej: alquiler del local',    vacio:'Todavía no cargaste el alquiler.'},
+  {cat:'servicios', titulo:'Servicios', icono:'bi-lightning-charge', boton:'Agregar servicio', detalle:'Servicio',          ejemplo:'Ej: luz, gas, internet, agua', vacio:'Todavía no cargaste servicios.'},
+  {cat:'impuestos', titulo:'Impuestos', icono:'bi-bank',            boton:'Agregar impuesto', detalle:'Impuesto',          ejemplo:'Ej: monotributo, ingresos brutos, tasa municipal', vacio:'Todavía no cargaste impuestos.'}
+];
+const CATS_APARTADO = APARTADOS_FIJOS.map(x => x.cat);
+function tablaFijos(fs, vacio){
+  if (!fs.length) return `<p class="empty" style="padding:12px">${vacio}</p>`;
+  return `<div class="scroll"><table class="list">
+    <thead><tr><th>Activo</th><th>Detalle</th><th>Día del mes</th><th>Desde</th><th class="r">Monto por mes</th><th></th></tr></thead>
+    <tbody>${fs.map(f => `<tr style="${f.activo ? '' : 'opacity:.5'}"><td><label class="switch" title="Activo"><input type="checkbox" data-act="${f.id}" ${f.activo ? 'checked' : ''} aria-label="Activo: ${esc(f.descripcion)}"><span></span></label></td>
+      <td class="wrap">${esc(f.descripcion)}${CATS_APARTADO.includes(f.categoria) ? '' : ` <span class="tag fijo">${esc(CATEGORIAS_GASTO[f.categoria])}</span>`}</td><td>${f.dia_mes}</td><td>${parseYmd(f.desde).toLocaleDateString('es-AR', {month:'short', year:'numeric'})}</td><td class="r">${money2(f.monto)}</td>
+      <td><button class="icon-btn" data-edit="${f.id}" title="Editar"><i class="bi bi-pencil"></i></button> <button class="icon-btn del" data-del="${f.id}" title="Borrar"><i class="bi bi-trash3"></i></button></td></tr>`).join('')}</tbody>
+  </table></div>`;
+}
 function renderFijos(){
-  const fs = datos.fijos; const mensual = sum(fs.filter(f => f.activo), f => f.monto);
+  const fs = datos.fijos, activos = fs.filter(f => f.activo);
+  const total = sum(activos, f => f.monto);
+  const otros = fs.filter(f => !CATS_APARTADO.includes(f.categoria));
   $('#main').innerHTML = `<div class="panel">
     <p class="note"><i class="bi bi-info-circle"></i> Los gastos fijos se suman solos cada mes, en el día que elijas. Apagá el interruptor si uno deja de pagarse.</p>
-    <div class="toolbar"><button class="btn gold" id="nuevoFijo"><i class="bi bi-plus-lg"></i>Nuevo gasto fijo</button><span class="sp"></span><span class="note" style="margin:0">Total por mes: <b style="color:var(--gas);font-size:15px">${money2(mensual)}</b></span></div>
-    ${fs.length ? `<div class="scroll"><table class="list">
-      <thead><tr><th>Activo</th><th>Categoría</th><th>Detalle</th><th>Día del mes</th><th>Desde</th><th class="r">Monto por mes</th><th></th></tr></thead>
-      <tbody>${fs.map(f => `<tr style="${f.activo ? '' : 'opacity:.5'}"><td><label class="switch" title="Activo"><input type="checkbox" data-act="${f.id}" ${f.activo ? 'checked' : ''} aria-label="Activo"><span></span></label></td><td><span class="dot" style="background:${COLOR_CAT[f.categoria]}"></span> ${CATEGORIAS_GASTO[f.categoria]}</td><td class="wrap">${esc(f.descripcion)}</td><td>${f.dia_mes}</td><td>${parseYmd(f.desde).toLocaleDateString('es-AR', {month:'short', year:'numeric'})}</td><td class="r">${money2(f.monto)}</td>
-        <td><button class="icon-btn" data-edit="${f.id}" title="Editar"><i class="bi bi-pencil"></i></button> <button class="icon-btn del" data-del="${f.id}" title="Borrar"><i class="bi bi-trash3"></i></button></td></tr>`).join('')}</tbody>
-    </table></div>` : `<p class="empty">Todavía no cargaste gastos fijos. Sumá el alquiler, los sueldos y los servicios con <b>Nuevo gasto fijo</b>.</p>`}
+    <div class="kpis" style="grid-template-columns:repeat(${APARTADOS_FIJOS.length + 1},minmax(0,1fr))">
+      ${APARTADOS_FIJOS.map(ap => `<div class="kpi"><div class="l"><span class="dot" style="background:${COLOR_CAT[ap.cat]}"></span>${ap.titulo}</div><div class="v" style="font-size:18px">${money(sum(activos.filter(f => f.categoria === ap.cat), f => f.monto))}</div></div>`).join('')}
+      <div class="kpi gas"><div class="l">Total por mes</div><div class="v" style="font-size:18px">${money(total)}</div></div>
+    </div>
+    ${APARTADOS_FIJOS.map(ap => { const lista = fs.filter(f => f.categoria === ap.cat); return `
+      <div class="box">
+        <div class="toolbar" style="margin-bottom:6px"><h3 style="margin:0"><i class="bi ${ap.icono}"></i> ${ap.titulo}</h3><span class="note" style="margin:0">${money2(sum(lista.filter(f => f.activo), f => f.monto))} por mes</span><span class="sp"></span>
+          <button class="btn gold" data-nuevo="${ap.cat}"><i class="bi bi-plus-lg"></i>${ap.boton}</button></div>
+        ${tablaFijos(lista, ap.vacio)}
+      </div>`; }).join('')}
+    <div class="box">
+      <div class="toolbar" style="margin-bottom:6px"><h3 style="margin:0"><i class="bi bi-three-dots"></i> Otros gastos fijos</h3><span class="note" style="margin:0">${money2(sum(otros.filter(f => f.activo), f => f.monto))} por mes</span><span class="sp"></span>
+        <button class="btn ghost" data-nuevo=""><i class="bi bi-plus-lg"></i>Nuevo gasto fijo</button></div>
+      ${tablaFijos(otros, 'Insumos, mantenimiento u otros que se pagan todos los meses.')}
+    </div>
   </div>`;
-  $('#nuevoFijo').onclick = () => modalFijo(null);
+  $$('[data-nuevo]').forEach(b => b.onclick = () => modalFijo(null, b.dataset.nuevo));
   $$('[data-act]').forEach(i => i.onchange = async () => { await api.gastosFijos.update(+i.dataset.act, {activo:i.checked}); await cargar(); });
-  $$('[data-edit]').forEach(b => b.onclick = () => modalFijo(datos.fijos.find(f => f.id === +b.dataset.edit)));
+  $$('[data-edit]').forEach(b => b.onclick = () => { const f = datos.fijos.find(x => x.id === +b.dataset.edit); modalFijo(f, CATS_APARTADO.includes(f.categoria) ? f.categoria : ''); });
   $$('[data-del]').forEach(b => b.onclick = () => { const f = datos.fijos.find(x => x.id === +b.dataset.del);
     confirmar('Borrar gasto fijo', `¿Borrar <b>${esc(f.descripcion)}</b> (${money2(f.monto)} por mes)? Deja de contarse en todos los meses, también en los pasados. Si solo dejó de pagarse, mejor apagalo.`, 'Borrar', async () => { await api.gastosFijos.remove(f.id); toast('Gasto fijo borrado.'); }); });
 }
-function modalFijo(f){
+function modalFijo(f, cat){
+  const ap = APARTADOS_FIJOS.find(x => x.cat === cat);
   const nuevo = !f; const hoy = new Date();
-  const d = f || {categoria:'alquiler', descripcion:'', monto:'', dia_mes:10, desde: ymd(new Date(hoy.getFullYear(), hoy.getMonth(), 1))};
-  openModal(nuevo ? 'Nuevo gasto fijo' : 'Editar gasto fijo', `
-    <div class="field"><label for="gCat">Categoría</label>${selectCat(d.categoria)}</div>
-    <div class="field" id="fDes"><label for="gDes">Detalle</label><input id="gDes" maxlength="120" value="${esc(d.descripcion)}" placeholder="Ej: alquiler del local, sueldo cocinero"><div class="err">Poné un detalle para reconocerlo.</div></div>
+  const d = f || {categoria: cat || 'insumos', descripcion:'', monto:'', dia_mes: cat === 'sueldos' ? 5 : 10, desde: ymd(new Date(hoy.getFullYear(), hoy.getMonth(), 1))};
+  const catsOtros = Object.keys(CATEGORIAS_GASTO).filter(k => !CATS_APARTADO.includes(k));
+  const titulo = ap ? (nuevo ? ap.boton : ap.boton.replace('Agregar', 'Editar')) : (nuevo ? 'Nuevo gasto fijo' : 'Editar gasto fijo');
+  openModal(titulo, `
+    ${ap ? '' : `<div class="field"><label for="gCat">Categoría</label><select id="gCat">${catsOtros.map(k => `<option value="${k}" ${d.categoria===k?'selected':''}>${CATEGORIAS_GASTO[k]}</option>`).join('')}</select></div>`}
+    <div class="field" id="fDes"><label for="gDes">${ap ? ap.detalle : 'Detalle'}</label><input id="gDes" maxlength="120" value="${esc(d.descripcion)}" placeholder="${ap ? ap.ejemplo : 'Ej: descartables, mantenimiento de la heladera'}"><div class="err">Poné un detalle para reconocerlo.</div></div>
     <div class="two">
-      <div class="field" id="fMon"><label for="gMon">Monto por mes ($)</label><input id="gMon" type="number" inputmode="decimal" min="1" step="1" value="${esc(d.monto)}"><div class="err">Poné un monto mayor a 0.</div></div>
+      <div class="field" id="fMon"><label for="gMon">${cat === 'sueldos' ? 'Sueldo por mes ($)' : 'Monto por mes ($)'}</label><input id="gMon" type="number" inputmode="decimal" min="1" step="1" value="${esc(d.monto)}"><div class="err">Poné un monto mayor a 0.</div></div>
       <div class="field"><label for="gDia">Día del mes que se paga</label><input id="gDia" type="number" min="1" max="28" value="${esc(d.dia_mes)}"></div>
     </div>
     <div class="field"><label for="gDesde">Se cuenta desde</label><input id="gDesde" type="month" value="${esc(String(d.desde).slice(0,7))}"></div>
-  `, `<button class="btn ghost" data-close>Volver</button><button class="btn ok" id="gSave"><i class="bi bi-check2"></i>${nuevo ? 'Guardar gasto fijo' : 'Guardar cambios'}</button>`);
+  `, `<button class="btn ghost" data-close>Volver</button><button class="btn ok" id="gSave"><i class="bi bi-check2"></i>${nuevo ? 'Guardar' : 'Guardar cambios'}</button>`);
   $('#gSave').onclick = async () => {
-    const v = {categoria:$('#gCat').value, descripcion:$('#gDes').value.trim(), monto:Number($('#gMon').value), dia_mes:Math.max(1, Math.min(28, parseInt($('#gDia').value, 10) || 1)), desde:($('#gDesde').value || d.desde.slice(0,7)) + '-01'};
+    const v = {categoria: ap ? ap.cat : $('#gCat').value, descripcion:$('#gDes').value.trim(), monto:Number($('#gMon').value), dia_mes:Math.max(1, Math.min(28, parseInt($('#gDia').value, 10) || 1)), desde:($('#gDesde').value || String(d.desde).slice(0,7)) + '-01'};
     $('#fDes').classList.toggle('bad', !v.descripcion); $('#fMon').classList.toggle('bad', !(v.monto > 0));
     if (!v.descripcion || !(v.monto > 0)) return;
     $('#gSave').disabled = true;
