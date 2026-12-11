@@ -218,7 +218,7 @@
         // La tienda llama a esto al tocar "Enviar pedido". La base controla precios y agotados.
         async create(data) {
           validarPedido(data);
-          const r = chk(await sb.rpc('crear_pedido', {
+          const args = {
             p_nombre: data.cliente.nombre.trim(),
             p_telefono: String(data.cliente.telefono).replace(/\D/g, ''),
             p_direccion: (data.cliente.direccion || '').trim(),
@@ -226,7 +226,13 @@
             p_aclaraciones: (data.aclaraciones || '').trim(),
             p_items: data.items.map(i => ({ producto_id: i.producto_id, cantidad: i.cantidad, nota: i.nota || '' })),
             p_medio_pago: data.medio_pago || 'efectivo'
-          }));
+          };
+          let res = await sb.rpc('crear_pedido', args);
+          // Si la base todavía no tiene contable.sql (sin medio de pago), se manda el pedido igual.
+          if (res.error && /p_medio_pago|function .*crear_pedido|Could not find the function/i.test(res.error.message)) {
+            delete args.p_medio_pago; res = await sb.rpc('crear_pedido', args);
+          }
+          const r = chk(res);
           return { id: String(r.numero), numero: r.numero, total: Number(r.total), estado: 'pendiente', medio_pago: r.medio_pago || data.medio_pago || 'efectivo',
             cliente: data.cliente, tipo_entrega: data.tipo_entrega, aclaraciones: data.aclaraciones || '',
             items: r.items.map(i => ({ nombre: i.nombre, precio: Number(i.precio), cantidad: i.cantidad, nota: i.nota || '' })) };
