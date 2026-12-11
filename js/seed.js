@@ -53,7 +53,7 @@ function buildSeedPedidos(){
   const mk = (n, estado, mins, cli, items, aclar, extra={}) => {
     const total = items.reduce((s,x)=>s + x.precio*x.cantidad, 0);
     return Object.assign({id:'p'+n, numero:n, origen:'web', estado, cliente:cli, tipo_entrega: cli.direccion ? 'delivery' : 'retiro',
-      items, aclaraciones:aclar, total, creado_at:minsAgo(mins), confirmado_at:null, listo_at:null, cancelado_at:null, demora_min:null, motivo_cancelacion:''}, extra);
+      items, aclaraciones:aclar, total, medio_pago:['efectivo','transferencia','mercadopago'][n % 3], creado_at:minsAgo(mins), confirmado_at:null, listo_at:null, cancelado_at:null, demora_min:null, motivo_cancelacion:''}, extra);
   };
   return [
     mk(1031,'pendiente',3,{nombre:'Mariana López',telefono:telDemo(1),direccion:'Gral. Roca 850'},[it(44,2,'una sin sésamo'),it(69,1),it(83,2)],'Tocar timbre 2B'),

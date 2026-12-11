@@ -93,6 +93,7 @@ h1{font-size:clamp(20px,3.4vw,26px);margin:52px 4px 6px;font-weight:600}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:12px 6px;font-weight:600;font-size:14px}
 .seg button.active{background:var(--primary);border-color:var(--primary);color:#23211F}
+.seg3 button{font-size:13px;padding:12px 4px}
 .send{width:100%;border:0;border-radius:12px;background:var(--wa);color:#fff;font-weight:700;font-size:17px;padding:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .send:disabled{opacity:.5;cursor:not-allowed}
 .msg-err{color:#ff7a86;font-size:13.5px;margin:0 0 8px;display:none}
@@ -150,9 +151,9 @@ footer .social a{color:var(--primary)}
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=3"></script>
-<script src="js/seed.js?v=3"></script>
-<script src="js/api.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="js/seed.js?v=4"></script>
+<script src="js/api.js?v=4"></script>
 <script>
 {
 const CFG = window.RIKO_CONFIG;
@@ -165,7 +166,7 @@ let cats = [], prods = [], catActiva = 'all';
 // Carrito: { [producto_id]: {cantidad, nota} } — se recuerda en este celular.
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem('riko_cart') || '{}') || {}; } catch(e) { cart = {}; }
-let datos = {nombre:'', telefono:'', direccion:'', tipo:'delivery', aclaraciones:''};
+let datos = {nombre:'', telefono:'', direccion:'', tipo:'delivery', aclaraciones:'', medio:'efectivo'};
 try { Object.assign(datos, JSON.parse(localStorage.getItem('riko_cliente') || '{}')); } catch(e) {}
 const guardar = () => { try { localStorage.setItem('riko_cart', JSON.stringify(cart)); localStorage.setItem('riko_cliente', JSON.stringify(datos)); } catch(e) {} };
 
@@ -262,7 +263,9 @@ function pintarPedido(){
       <h3>¿Cómo lo recibís?</h3>
       <div class="seg"><button type="button" data-tipo="delivery" class="${datos.tipo==='delivery'?'active':''}"><i class="bi bi-scooter"></i> Delivery</button><button type="button" data-tipo="retiro" class="${datos.tipo==='retiro'?'active':''}"><i class="bi bi-shop"></i> Retiro en el local</button></div>
       <div class="field" id="fDir" style="margin-top:10px;${datos.tipo==='delivery'?'':'display:none'}"><label>Dirección completa *</label><input id="iDir" autocomplete="street-address" value="${esc(datos.direccion)}" maxlength="120" placeholder="Calle, número, piso, barrio"><div class="err">Poné la dirección para el delivery.</div></div>
-      <div class="field"><label>Aclaraciones del pedido</label><textarea id="iAcl" maxlength="300" placeholder="Ej: tocar timbre 2B, pago en efectivo, llevar cambio">${esc(datos.aclaraciones)}</textarea></div>
+      <h3>¿Cómo pagás?</h3>
+      <div class="seg seg3"><button type="button" data-medio="efectivo" class="${datos.medio==='efectivo'?'active':''}"><i class="bi bi-cash-coin"></i> Efectivo</button><button type="button" data-medio="transferencia" class="${datos.medio==='transferencia'?'active':''}"><i class="bi bi-bank"></i> Transferencia</button><button type="button" data-medio="mercadopago" class="${datos.medio==='mercadopago'?'active':''}"><i class="bi bi-wallet2"></i> Mercado Pago</button></div>
+      <div class="field" style="margin-top:10px"><label>Aclaraciones del pedido</label><textarea id="iAcl" maxlength="300" placeholder="Ej: tocar timbre 2B, pago en efectivo, llevar cambio">${esc(datos.aclaraciones)}</textarea></div>
     </div>`;
   $('#sheetF').innerHTML = `<p class="msg-err" id="msgErr"></p><button class="send" id="send" ${hayAgotados ? 'disabled' : ''}><i class="bi bi-whatsapp"></i>Enviar pedido por WhatsApp</button>`;
   const bind = (sel, k) => { const el = $(sel); if (el) el.oninput = () => { datos[k] = el.value; guardar(); el.closest('.field').classList.remove('bad'); }; };
@@ -273,6 +276,10 @@ function pintarPedido(){
     document.querySelectorAll('[data-tipo]').forEach(x => x.classList.toggle('active', x === b));
     $('#fDir').style.display = datos.tipo === 'delivery' ? '' : 'none';
   });
+  document.querySelectorAll('[data-medio]').forEach(b => b.onclick = () => {
+    datos.medio = b.dataset.medio; guardar();
+    document.querySelectorAll('[data-medio]').forEach(x => x.classList.toggle('active', x === b));
+  });
   $('#send').onclick = enviar;
 }
 
@@ -281,7 +288,8 @@ function mensajeLocal(ped){
   const lin = ped.items.map(i => `• ${i.cantidad} x ${i.nombre} — ${pesos(i.precio * i.cantidad)}${i.nota ? `\n   ↳ ${i.nota}` : ''}`).join('\n');
   return `🍣 *NUEVO PEDIDO #${ped.numero}* — ${L}\n\n` +
     `*Nombre:* ${datos.nombre.trim()}\n*Teléfono:* ${datos.telefono.trim()}\n` +
-    `*Entrega:* ${datos.tipo === 'delivery' ? 'Delivery a ' + datos.direccion.trim() : 'Retiro en el local'}\n\n` +
+    `*Entrega:* ${datos.tipo === 'delivery' ? 'Delivery a ' + datos.direccion.trim() : 'Retiro en el local'}\n` +
+    `*Pago:* ${(RIKO_LISTAS.MEDIOS_PAGO[ped.medio_pago || datos.medio]) || 'Efectivo'}\n\n` +
     `*PRODUCTOS*\n${lin}\n` +
     (datos.aclaraciones.trim() ? `\n*Aclaraciones:* ${datos.aclaraciones.trim()}\n` : '') +
     `\n*TOTAL: ${pesos(ped.total)}*\n\nQuedo a la espera de la confirmación y la demora. ¡Gracias!`;
@@ -302,7 +310,7 @@ async function enviar(){
   try {
     const ped = await api.pedidos.create({
       cliente: {nombre: nom, telefono: tel, direccion: datos.tipo === 'delivery' ? dir : ''},
-      tipo_entrega: datos.tipo, aclaraciones: datos.aclaraciones,
+      tipo_entrega: datos.tipo, aclaraciones: datos.aclaraciones, medio_pago: datos.medio || 'efectivo',
       items: lineas().map(l => ({producto_id: l.id, nombre: l.p.nombre, precio: l.p.precio, cantidad: l.cantidad, nota: (l.nota || '').trim()}))
     });
     const link = `https://wa.me/${CFG.WHATSAPP_PEDIDOS}?text=${encodeURIComponent(mensajeLocal(ped))}`;

@@ -19,7 +19,14 @@
     if (tel.length < 8) throw new Error('Falta un teléfono válido.');
     if (data.tipo_entrega === 'delivery' && !String(c.direccion || '').trim()) throw new Error('Falta la dirección para el delivery.');
     if (!Array.isArray(data.items) || !data.items.length) throw new Error('El pedido está vacío.');
+    if (data.medio_pago && !MEDIOS_PAGO[data.medio_pago]) throw new Error('Medio de pago inválido.');
   }
+  // Medios de pago de los pedidos y categorías de gastos (iguales a los de la base).
+  const MEDIOS_PAGO = { efectivo: 'Efectivo', transferencia: 'Transferencia', mercadopago: 'Mercado Pago' };
+  const CATEGORIAS_GASTO = { sueldos: 'Sueldos', alquiler: 'Alquiler', insumos: 'Insumos y descartables', alimentos: 'Alimentos y mercadería',
+    servicios: 'Servicios (luz, gas, internet)', impuestos: 'Impuestos', mantenimiento: 'Mantenimiento', otros: 'Otros' };
+  const MEDIOS_GASTO = { efectivo: 'Efectivo', transferencia: 'Transferencia', mercadopago: 'Mercado Pago', tarjeta: 'Tarjeta' };
+  window.RIKO_LISTAS = { MEDIOS_PAGO, CATEGORIAS_GASTO, MEDIOS_GASTO };
 
   /* ---------------- MODO LOCAL ---------------- */
   function crearApiLocal() {
@@ -30,9 +37,11 @@
 
     function load() {
       try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {}
-      return { categorias: SEED_CATEGORIAS, productos: SEED_PRODUCTOS, pedidos: buildSeedPedidos(), ultimoNumero: 1031 };
+      return { categorias: SEED_CATEGORIAS, productos: SEED_PRODUCTOS, pedidos: buildSeedPedidos(), ultimoNumero: 1031, gastos: [], gastosFijos: [], ultimoGasto: 0 };
     }
     let db = load();
+    db.gastos = db.gastos || []; db.gastosFijos = db.gastosFijos || []; db.ultimoGasto = db.ultimoGasto || 0;
+    db.pedidos.forEach(p => { if (!p.medio_pago) p.medio_pago = 'efectivo'; });
     const emit = (ev, remoto) => listeners.forEach(fn => { try { fn(ev, remoto); } catch (e) { console.error(e); } });
     function save(ev) {
       try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
@@ -92,6 +101,7 @@
             id: 'p' + db.ultimoNumero, numero: db.ultimoNumero, origen: 'web', estado: 'pendiente',
             cliente: { nombre: data.cliente.nombre.trim(), telefono: data.cliente.telefono, direccion: (data.cliente.direccion || '').trim() },
             tipo_entrega: data.tipo_entrega, items, aclaraciones: (data.aclaraciones || '').trim(),
+            medio_pago: data.medio_pago || 'efectivo',
             total: items.reduce((s, x) => s + x.precio * x.cantidad, 0),
             creado_at: now(), confirmado_at: null, listo_at: null, cancelado_at: null, demora_min: null, motivo_cancelacion: ''
           };
@@ -99,7 +109,22 @@
         },
         async confirmar(id, demora_min) { return upd(id, { estado: 'confirmado', confirmado_at: now(), demora_min }); },
         async marcarListo(id) { return upd(id, { estado: 'listo', listo_at: now() }); },
-        async cancelar(id, motivo) { return upd(id, { estado: 'cancelado', cancelado_at: now(), motivo_cancelacion: motivo || '' }); }
+        async cancelar(id, motivo) { return upd(id, { estado: 'cancelado', cancelado_at: now(), motivo_cancelacion: motivo || '' }); },
+        async setMedioPago(id, medio) { return upd(id, { medio_pago: medio }); },
+        async rango(desde, hasta) { return clone(db.pedidos).filter(p => p.creado_at >= desde && p.creado_at < hasta).sort((a, b) => a.creado_at.localeCompare(b.creado_at)); }
+      },
+
+      gastos: {
+        async list(desde, hasta) { return clone(db.gastos).filter(g => g.fecha >= desde && g.fecha < hasta).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id); },
+        async create(g) { db.ultimoGasto += 1; const x = Object.assign({ id: db.ultimoGasto, creado_at: now() }, g); db.gastos.push(x); save({ tabla: 'gastos', tipo: 'INSERT', id: x.id }); return clone(x); },
+        async update(id, g) { const x = db.gastos.find(y => y.id === id); Object.assign(x, g); save({ tabla: 'gastos', tipo: 'UPDATE', id }); return clone(x); },
+        async remove(id) { db.gastos = db.gastos.filter(y => y.id !== id); save({ tabla: 'gastos', tipo: 'DELETE', id }); }
+      },
+      gastosFijos: {
+        async list() { return clone(db.gastosFijos).sort((a, b) => a.dia_mes - b.dia_mes); },
+        async create(g) { db.ultimoGasto += 1; const x = Object.assign({ id: db.ultimoGasto, activo: true, creado_at: now() }, g); db.gastosFijos.push(x); save({ tabla: 'gastos_fijos', tipo: 'INSERT', id: x.id }); return clone(x); },
+        async update(id, g) { const x = db.gastosFijos.find(y => y.id === id); Object.assign(x, g); save({ tabla: 'gastos_fijos', tipo: 'UPDATE', id }); return clone(x); },
+        async remove(id) { db.gastosFijos = db.gastosFijos.filter(y => y.id !== id); save({ tabla: 'gastos_fijos', tipo: 'DELETE', id }); }
       }
     };
   }
@@ -121,7 +146,7 @@
       cliente: { nombre: r.cliente_nombre, telefono: r.cliente_telefono, direccion: r.cliente_direccion || '' },
       tipo_entrega: r.tipo_entrega, aclaraciones: r.aclaraciones || '', total: Number(r.total),
       creado_at: r.creado_at, confirmado_at: r.confirmado_at, listo_at: r.listo_at, cancelado_at: r.cancelado_at,
-      demora_min: r.demora_min, motivo_cancelacion: r.motivo_cancelacion || '',
+      demora_min: r.demora_min, motivo_cancelacion: r.motivo_cancelacion || '', medio_pago: r.medio_pago || 'efectivo',
       items: (r.detalle_pedidos || []).sort((a, b) => a.id - b.id)
         .map(d => ({ producto_id: d.producto_id, nombre: d.nombre, precio: Number(d.precio), cantidad: d.cantidad, nota: d.nota || '' }))
     });
@@ -131,7 +156,7 @@
     function conectar() {
       if (canal) sb.removeChannel(canal);
       canal = sb.channel('riko-cambios');
-      ['productos', 'categorias', 'pedidos'].forEach(tabla => {
+      (CFG.TABLAS_EN_VIVO || ['productos', 'categorias', 'pedidos']).forEach(tabla => {
         canal.on('postgres_changes', { event: '*', schema: 'public', table: tabla }, p => {
           const row = (p.new && Object.keys(p.new).length) ? p.new : p.old;
           emit({ tabla, tipo: p.eventType, id: tabla === 'pedidos' ? String(row && row.id) : row && row.id }, true);
@@ -199,17 +224,43 @@
             p_direccion: (data.cliente.direccion || '').trim(),
             p_tipo: data.tipo_entrega,
             p_aclaraciones: (data.aclaraciones || '').trim(),
-            p_items: data.items.map(i => ({ producto_id: i.producto_id, cantidad: i.cantidad, nota: i.nota || '' }))
+            p_items: data.items.map(i => ({ producto_id: i.producto_id, cantidad: i.cantidad, nota: i.nota || '' })),
+            p_medio_pago: data.medio_pago || 'efectivo'
           }));
-          return { id: String(r.numero), numero: r.numero, total: Number(r.total), estado: 'pendiente',
+          return { id: String(r.numero), numero: r.numero, total: Number(r.total), estado: 'pendiente', medio_pago: r.medio_pago || data.medio_pago || 'efectivo',
             cliente: data.cliente, tipo_entrega: data.tipo_entrega, aclaraciones: data.aclaraciones || '',
             items: r.items.map(i => ({ nombre: i.nombre, precio: Number(i.precio), cantidad: i.cantidad, nota: i.nota || '' })) };
         },
         async confirmar(id, demora_min) { return upd(id, { estado: 'confirmado', confirmado_at: now(), demora_min }); },
         async marcarListo(id) { return upd(id, { estado: 'listo', listo_at: now() }); },
-        async cancelar(id, motivo) { return upd(id, { estado: 'cancelado', cancelado_at: now(), motivo_cancelacion: motivo || '' }); }
+        async cancelar(id, motivo) { return upd(id, { estado: 'cancelado', cancelado_at: now(), motivo_cancelacion: motivo || '' }); },
+        async setMedioPago(id, medio) { return upd(id, { medio_pago: medio }); },
+        // Todos los pedidos entre dos fechas (ISO), de a 1000 por consulta.
+        async rango(desde, hasta) {
+          const out = [];
+          for (let i = 0; i < 20; i++) {
+            const parte = chk(await sb.from('pedidos').select('*, detalle_pedidos(*)').gte('creado_at', desde).lt('creado_at', hasta)
+              .order('creado_at', { ascending: true }).range(i * 1000, i * 1000 + 999));
+            out.push(...parte); if (parte.length < 1000) break;
+          }
+          return out.map(toPedido);
+        }
+      },
+
+      gastos: {
+        async list(desde, hasta) { return chk(await sb.from('gastos').select('*').gte('fecha', desde).lt('fecha', hasta).order('fecha', { ascending: false }).order('id', { ascending: false })).map(toGasto); },
+        async create(g) { return toGasto(chk(await sb.from('gastos').insert(g).select().single())); },
+        async update(id, g) { return toGasto(chk(await sb.from('gastos').update(g).eq('id', id).select().single())); },
+        async remove(id) { chk(await sb.from('gastos').delete().eq('id', id)); }
+      },
+      gastosFijos: {
+        async list() { return chk(await sb.from('gastos_fijos').select('*').order('dia_mes')).map(toGasto); },
+        async create(g) { return toGasto(chk(await sb.from('gastos_fijos').insert(g).select().single())); },
+        async update(id, g) { return toGasto(chk(await sb.from('gastos_fijos').update(g).eq('id', id).select().single())); },
+        async remove(id) { chk(await sb.from('gastos_fijos').delete().eq('id', id)); }
       }
     };
+    function toGasto(r) { return Object.assign({}, r, { monto: Number(r.monto) }); }
     async function upd(id, campos) {
       return toPedido(chk(await sb.from('pedidos').update(campos).eq('id', Number(id)).select('*, detalle_pedidos(*)').single()));
     }

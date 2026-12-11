@@ -91,6 +91,7 @@ input,select,textarea{font-family:inherit;font-size:14px}
 .order-b{padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .order-b .cli div{margin-bottom:3px}
 .order-b .cli i{color:var(--text2);width:16px;display:inline-block}
+.medio-sel{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;font-size:13px}
 .items{list-style:none;margin:0;padding:0}
 .items li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--border)}
 .items li:last-child{border-bottom:0}
@@ -275,9 +276,9 @@ table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bo
 
 <!-- Librería de Supabase, configuración, datos de prueba y capa de API -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=3"></script>
-<script src="js/seed.js?v=3"></script>
-<script src="js/api.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="js/seed.js?v=4"></script>
+<script src="js/api.js?v=4"></script>
 <script>
 /* ==========================================================
    PANEL — interfaz (usa solo window.api, nunca la base directo)
@@ -396,6 +397,7 @@ function renderPedidos(){
     </div>`;
   $$('.pill[data-f]').forEach(b => b.onclick = () => { state.filtroPedidos = b.dataset.f; renderPedidos(); });
   $$('[data-act]').forEach(b => b.onclick = () => accionPedido(b.dataset.act, b.dataset.id));
+  $$('select[data-medio]').forEach(s => s.onchange = () => safe(() => api.pedidos.setMedioPago(s.dataset.medio, s.value), 'Medio de pago actualizado.'));
 }
 function orderCard(p){
   const nuevo = state.nuevos.has(p.id) ? 'new' : '';
@@ -427,6 +429,7 @@ function orderCard(p){
         <div><i class="bi bi-person"></i> <b>${esc(p.cliente.nombre)}</b></div>
         <div><i class="bi bi-telephone"></i> ${esc(formatTel(p.cliente.telefono))}</div>
         <div><i class="bi ${p.tipo_entrega==='delivery'?'bi-geo-alt':'bi-shop'}"></i> ${p.tipo_entrega==='delivery' ? esc(p.cliente.direccion) : 'Retira en el local'}</div>
+        <div><i class="bi bi-wallet2"></i> Paga con <select class="medio-sel" data-medio="${p.id}" title="Si el cliente pagó distinto, cambialo acá" ${p.estado==='cancelado'?'disabled':''}>${Object.entries(RIKO_LISTAS.MEDIOS_PAGO).map(([k,v]) => `<option value="${k}" ${p.medio_pago===k?'selected':''}>${v}</option>`).join('')}</select></div>
         ${p.aclaraciones ? `<div class="aclar"><b>Aclaración:</b> ${esc(p.aclaraciones)}</div>` : ''}
       </div>
       <ul class="items">
@@ -515,7 +518,8 @@ async function simularPedido(){
   const delivery = Math.random() < .65;
   await safe(() => api.pedidos.create({
     cliente:{nombre:'(Prueba) ' + pick(NOMBRES_DEMO), telefono:telDemo(10 + Math.floor(Math.random()*80)), direccion: delivery ? pick(CALLES_DEMO) : ''},
-    tipo_entrega: delivery ? 'delivery' : 'retiro', items, aclaraciones: pick(ACLAR_DEMO)
+    tipo_entrega: delivery ? 'delivery' : 'retiro', items, aclaraciones: pick(ACLAR_DEMO),
+    medio_pago: pick(['efectivo','transferencia','mercadopago'])
   }));
 }
 
@@ -529,9 +533,9 @@ function renderVentas(){
     <div class="panel">
       ${ps.length ? `
       <table class="list">
-        <thead><tr><th>Fecha / hora</th><th>Descripción</th><th>Estado</th><th class="r">Importe</th></tr></thead>
-        <tbody>${ps.map(p => `<tr class="row" data-id="${p.id}"><td>${fechaHora(p.confirmado_at)}</td><td>Pedido web #${p.numero} / ${esc(String(p.cliente.nombre).toUpperCase())}</td><td><span class="tag ${p.estado}">${ESTADOS_UI[p.estado].corto}</span></td><td class="r">${money(p.total)}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td colspan="3">${ps.length} pedidos confirmados</td><td class="r" style="color:var(--primary)">${money(total)}</td></tr></tfoot>
+        <thead><tr><th>Fecha / hora</th><th>Descripción</th><th>Pago</th><th>Estado</th><th class="r">Importe</th></tr></thead>
+        <tbody>${ps.map(p => `<tr class="row" data-id="${p.id}"><td>${fechaHora(p.confirmado_at)}</td><td>Pedido web #${p.numero} / ${esc(String(p.cliente.nombre).toUpperCase())}</td><td>${RIKO_LISTAS.MEDIOS_PAGO[p.medio_pago] || ''}</td><td><span class="tag ${p.estado}">${ESTADOS_UI[p.estado].corto}</span></td><td class="r">${money(p.total)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td colspan="4">${ps.length} pedidos confirmados</td><td class="r" style="color:var(--primary)">${money(total)}</td></tr></tfoot>
       </table>` : `<div class="empty">Nada para mostrar</div>`}
     </div>`;
   $$('tr.row').forEach(tr => tr.onclick = () => detalleVenta(ps.find(p => p.id === tr.dataset.id)));
@@ -543,7 +547,7 @@ function detalleVenta(p){
     <ul class="items">${p.items.map(i => `<li><span>${esc(i.nombre)} x (${i.cantidad})${i.nota ? `<span class="nota">↳ ${esc(i.nota)}</span>` : ''}</span><span>${money(i.precio*i.cantidad)}</span></li>`).join('')}</ul>
     ${p.aclaraciones ? `<div class="aclar">${esc(p.aclaraciones)}</div>` : ''}
     <p style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;border-top:1px solid var(--border);padding-top:8px"><span>Importe final:</span><span style="color:var(--primary)">${money(p.total)}</span></p>
-    <p class="meta">${esc(p.cliente.nombre)} · ${esc(formatTel(p.cliente.telefono))}</p>
+    <p class="meta">${esc(p.cliente.nombre)} · ${esc(formatTel(p.cliente.telefono))} · Pagó con ${RIKO_LISTAS.MEDIOS_PAGO[p.medio_pago] || 'Efectivo'}</p>
   `, `<a class="btn wa" href="${waHref(p)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp al cliente</a>`);
 }
 

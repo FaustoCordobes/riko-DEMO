@@ -9,3 +9,5 @@ drop policy if exists "demo ve detalle" on public.detalle_pedidos;
 drop policy if exists "demo edita productos" on public.productos;
 drop policy if exists "demo edita categorias" on public.categorias;
 drop policy if exists "demo sube fotos" on storage.objects;
+drop policy if exists "demo gastos" on public.gastos;
+drop policy if exists "demo gastos fijos" on public.gastos_fijos;

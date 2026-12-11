@@ -6,6 +6,7 @@ Dos pantallas conectadas a la misma base de datos:
 | --- | --- | --- |
 | `index.html` | El local (PC o tablet) | Recibe los pedidos web con sonido, los confirma con demora, avisa al cliente por WhatsApp y maneja la carta y el stock (Disponible / **AGOTADO**). |
 | `tienda.html` | El cliente (celular) | Carta con carrito. Envía el pedido al panel como **pendiente** y abre WhatsApp con el resumen para el local. |
+| `contable.html` | El jefe | Ingresos por día, semana, mes y año; cómo pagaron; gastos (sueldos, alquiler, insumos, alimentos…) y gastos fijos que se suman solos cada mes; comandas con hora de entrada, hora en que debían salir, hora real y puntualidad. Descarga planillas para Excel. |
 
 El diseño usa los colores de la carta actual de Riko y la misma ubicación de las cosas que el sistema de caja de Nómade (menú a la izquierda, barra arriba, panel al centro), para que el cambio sea fácil para el personal.
 
@@ -18,12 +19,14 @@ js/seed.js           ← carta real de Riko (93 productos, 9 categorías) y pedi
 index.html           ← panel de gestión
 tienda.html          ← carta online para el cliente
 supabase/schema.sql  ← tablas, permisos, función crear_pedido, tiempo real, fotos y carta inicial
+supabase/contable.sql ← medio de pago en pedidos, tablas de gastos y gastos fijos (correr después de schema.sql)
+contable.html        ← apartado contable del jefe
 ```
 
 ## Puesta en marcha (una sola vez, unos 10 minutos)
 
 1. **Crear el proyecto en Supabase.** En supabase.com, entrá con la cuenta que vas a usar, tocá *New project*, ponele de nombre `riko-sushi`, elegí la región *South America (São Paulo)* y una contraseña de base (guardala).
-2. **Crear las tablas.** Andá a *SQL Editor* → *New query*, pegá todo `supabase/schema.sql` y tocá *Run*. Tiene que decir *Success*. Se puede correr de nuevo sin duplicar nada.
+2. **Crear las tablas.** Andá a *SQL Editor* → *New query*, pegá todo `supabase/schema.sql` y tocá *Run*. Después hacé lo mismo con `supabase/contable.sql`. Tiene que decir *Success*. Se puede correr de nuevo sin duplicar nada.
 3. **Versión de prueba (sin login):** corré también `supabase/modo_demo.sql` y dejá `PANEL_SIN_LOGIN: true` en `config.js`. El panel entra directo.
    **Producción (con login):** corré `supabase/modo_produccion.sql`, poné `PANEL_SIN_LOGIN: false` y creá el usuario en *Authentication* → *Users* → *Add user* (marcando *Auto Confirm User*).
 4. **Copiar las claves.** Andá a *Project Settings* → *API* (o *Data API*). Copiá la **Project URL** y la clave **publishable** (o *anon public*). Pegalas en `config.js`, en `SUPABASE_URL` y `SUPABASE_KEY`. Esa clave es pública, puede ir en la página. **Nunca** pongas la clave *service_role* / *secret*.
