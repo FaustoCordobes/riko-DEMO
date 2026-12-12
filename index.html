@@ -72,6 +72,7 @@ input,select,textarea{font-family:inherit;font-size:14px}
 /* --- Pestañas de estado (píldoras como la carta) --- */
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .pill{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:25px;padding:6px 14px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.pill.orden-btn{margin-left:auto;gap:6px;border-style:dashed}
 .pill.active{background:var(--primary);border-color:var(--primary);color:#23211F}
 .pill .n{background:rgba(0,0,0,.25);border-radius:10px;padding:0 7px;font-size:11px}
 
@@ -398,21 +399,26 @@ document.addEventListener('visibilitychange', updateBadge);
 
 /* ---------- PEDIDOS ---------- */
 const ESTADOS_UI = ESTADOS;
+function ordenPedidos(){ try { return localStorage.getItem('riko_orden_pedidos') || state.ordenPedidos || 'nuevos'; } catch(e) { return state.ordenPedidos || 'nuevos'; } }
 function renderPedidos(){
   $('#topActions').innerHTML = `<button class="top-btn wide" id="simBtn" title="Solo para probar: hace entrar un pedido como si viniera de la tienda"><i class="bi bi-plus-lg"></i>Simular pedido web</button>`;
   $('#simBtn').onclick = simularPedido;
   const ps = cache.peds;
   const cnt = k => ps.filter(p => p.estado === k).length;
+  // Orden elegido con el botón (se recuerda en esta compu o celular). Por defecto, el más nuevo arriba.
+  const nuevosArriba = ordenPedidos() === 'nuevos';
   const lista = ps.filter(p => p.estado === state.filtroPedidos).slice()
-                  .sort((a,b) => state.filtroPedidos === 'pendiente' ? a.creado_at.localeCompare(b.creado_at) : 0);
+                  .sort((a,b) => (String(a.creado_at).localeCompare(String(b.creado_at)) || (a.numero - b.numero)) * (nuevosArriba ? -1 : 1));
   $('#main').innerHTML = `
     <div class="panel">
       <div class="pills">
         ${Object.keys(ESTADOS_UI).map(k => `<button class="pill ${state.filtroPedidos===k?'active':''}" data-f="${k}">${ESTADOS_UI[k].corto}<span class="n">${cnt(k)}</span></button>`).join('')}
+        <button class="pill orden-btn" id="ordenBtn" title="Cambiar el orden de los pedidos (esta pantalla lo recuerda)"><i class="bi ${nuevosArriba ? 'bi-sort-down' : 'bi-sort-up'}"></i>${nuevosArriba ? 'Más nuevos arriba' : 'Más viejos arriba'}</button>
       </div>
       ${lista.length ? lista.map(orderCard).join('') : `<div class="empty">No hay pedidos ${ESTADOS_UI[state.filtroPedidos].corto.toLowerCase()}</div>`}
     </div>`;
   $$('.pill[data-f]').forEach(b => b.onclick = () => { state.filtroPedidos = b.dataset.f; renderPedidos(); });
+  $('#ordenBtn').onclick = () => { try { localStorage.setItem('riko_orden_pedidos', nuevosArriba ? 'viejos' : 'nuevos'); } catch(e) { state.ordenPedidos = nuevosArriba ? 'viejos' : 'nuevos'; } renderPedidos(); };
   $$('[data-act]').forEach(b => b.onclick = () => accionPedido(b.dataset.act, b.dataset.id));
   $$('select[data-medio]').forEach(s => s.onchange = () => safe(() => api.pedidos.setMedioPago(s.dataset.medio, s.value), 'Medio de pago actualizado.'));
 }
