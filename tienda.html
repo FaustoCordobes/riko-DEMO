@@ -178,6 +178,7 @@ footer .social a{color:var(--primary)}
 .status .hint{color:var(--text2);flex-basis:100%;padding-left:14px}
 /* Buscador y filtros */
 .tools{margin:0 4px 8px}
+.search[hidden],.langs[hidden],.filtros[hidden],.legend[hidden]{display:none!important}
 .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:0 14px}
 .search i{color:var(--primary)}
 .search input{flex:1;background:transparent;border:0;color:var(--text);padding:11px 0;outline:none}
@@ -263,9 +264,9 @@ footer .social a{color:var(--primary)}
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=8"></script>
-<script src="js/seed.js?v=8"></script>
-<script src="js/api.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="js/seed.js?v=9"></script>
+<script src="js/api.js?v=9"></script>
 <script>
 {
 const CFG = window.RIKO_CONFIG;
@@ -415,11 +416,15 @@ async function cargar(){
 
 /* ===== Partes fijas de la página (cambian con el idioma o los ajustes del local) ===== */
 function pintarFijos(){
+  const M = cfg.mostrar;
+  // Si el local apaga el cambio de idioma, la carta queda en español.
+  if (!M.idioma && lang !== 'es') lang = 'es';
+  $('#langs').hidden = !M.idioma;
   document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang === 'en' ? 'en' : 'es-AR';
   $('#langs').innerHTML = `<span class="lbl"><i class="bi bi-translate"></i>${esc(t('langLbl'))}</span><div class="opts">` +
     Object.entries(IDIOMAS).map(([k, [fl, nm]]) => `<button type="button" data-lang="${k}" class="${k === lang ? 'active' : ''}" aria-pressed="${k === lang}" lang="${k}"><span class="fl" aria-hidden="true">${fl}</span>${nm}</button>`).join('') + '</div>';
   const h = cfg.horario || {};
-  if (h.abre && h.cierra) {
+  if (M.estado && h.abre && h.cierra) {
     const abierto = U.abiertoAhora(cfg);
     $('#status').className = 'status' + (abierto ? '' : ' closed');
     $('#status').innerHTML = `${esc(abierto ? t('open', {h: h.cierra}) : t('closed', {h: h.abre}))}<span class="hint">${esc(t('hint'))}</span>`;
@@ -428,9 +433,13 @@ function pintarFijos(){
   if (Number(cfg.envio.costo) > 0) inf.push(`<span><i class="bi bi-scooter"></i> ${esc(t('envio', {c: pesos(cfg.envio.costo)}))}</span>`);
   if (Number(cfg.envio.minimo) > 0) inf.push(`<span>${esc(t('minimo', {m: pesos(cfg.envio.minimo)}))}</span>`);
   if (inf.length) inf.push(`<span><i class="bi bi-shop"></i> ${esc(t('retiro'))}</span>`);
-  $('#info').innerHTML = inf.join('');
+  $('#info').innerHTML = M.envio_info ? inf.join('') : '';
   $('#q').placeholder = t('search'); $('#q').value = busqueda; $('#qX').hidden = !busqueda;
-  $('#filtros').innerHTML = ['star', 'tacc', 'veg', 'vegan', 'lac', 'hot'].map(k => `<button type="button" data-filtro="${k}" class="${filtros.has(k) ? 'on' : ''}" aria-pressed="${filtros.has(k)}">${ETIQUETAS[k].icon} ${esc(ETIQUETAS[k][lang])}</button>`).join('');
+  $('.search').hidden = !M.buscador; if (!M.buscador) busqueda = '';
+  const fs = (M.filtros || []).filter(k => nomEtq(k));
+  [...filtros].forEach(k => { if (!fs.includes(k)) filtros.delete(k); });
+  $('#filtros').hidden = !fs.length;
+  $('#filtros').innerHTML = fs.map(k => `<button type="button" data-filtro="${esc(k)}" class="${filtros.has(k) ? 'on' : ''}" aria-pressed="${filtros.has(k)}">${ETIQUETAS[k] ? ETIQUETAS[k].icon + ' ' : ''}${esc(nomEtq(k))}</button>`).join('');
   // Happy hour y menú del día
   let pr = '';
   if (cfg.happy.activo && prods.some(p => p.happy && !p.agotado)) {
@@ -439,6 +448,7 @@ function pintarFijos(){
   const md = menuDia();
   if (md) pr += `<div class="promo"><span class="ic">🍱</span><div class="tx"><b>${esc(t('day_title'))}</b><br>${esc(md.descripcion)}</div><span class="pr">${pesos(md.precio)}</span><button type="button" data-add="menu" data-d="1">${esc(t('day_add'))}</button></div>`;
   $('#promos').innerHTML = pr;
+  $('#legend').hidden = !M.leyenda;
   $('#legend').textContent = t('legend', {l: Object.entries(ALERGENOS).map(([k, v]) => `${k} ${v[lang]}`).join(' · ')});
   const r = $('#resena');
   if (cfg.resena_url) { r.hidden = false; r.href = cfg.resena_url; r.querySelector('span').textContent = t('review'); } else r.hidden = true;

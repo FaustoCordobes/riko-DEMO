@@ -131,6 +131,11 @@ details.trad[open] summary{margin-bottom:10px}
 .dias label{display:inline-flex;align-items:center;justify-content:center;min-width:42px;border:1px solid var(--border);border-radius:8px;padding:7px 6px;font-size:12px;cursor:pointer;text-transform:none;color:var(--text);background:var(--bg)}
 .dias input{display:none}
 .dias label:has(input:checked){background:var(--primary);border-color:var(--primary);color:#23211F;font-weight:700}
+.cat-row{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.cat-row input{width:100%;background:var(--bg);border:0;border-bottom:1px solid var(--primary);color:var(--text);padding:7px;border-radius:6px 6px 0 0;min-width:0}
+.cat-row .acts{display:flex;gap:3px}
+.cat-row .icon-btn{width:30px;height:30px}
+.cat-row small{grid-column:1/-1;color:var(--text2);font-size:11px;margin-top:-4px}
 .etq-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:center;margin-bottom:6px}
 .etq-row input,.sec-row input{width:100%;background:var(--bg);border:0;border-bottom:1px solid var(--primary);color:var(--text);padding:7px;border-radius:6px 6px 0 0}
 .sec-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px;font-size:12.5px}
@@ -326,9 +331,9 @@ table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bo
 
 <!-- Librería de Supabase, configuración, datos de prueba y capa de API -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=8"></script>
-<script src="js/seed.js?v=8"></script>
-<script src="js/api.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="js/seed.js?v=9"></script>
+<script src="js/api.js?v=9"></script>
 <script>
 /* ==========================================================
    PANEL — interfaz (usa solo window.api, nunca la base directo)
@@ -820,12 +825,13 @@ function modalEliminar(p){
 }
 
 /* ---------- AJUSTES DE LA CARTA (horario, envío, happy hour, menú del día, etiquetas) ---------- */
-let borrador = null, borradorSucio = false;
+let borrador = null, borradorSucio = false, borradorCats = [];
 const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 function renderAjustes(){
   // Si el dueño está escribiendo, no se redibuja de fondo para no perder lo cargado.
   if (borrador && borradorSucio && $('#cfgForm')) return;
   borrador = JSON.parse(JSON.stringify(cache.cfg)); borradorSucio = false;
+  borradorCats = [...cache.cats].sort((x, y) => (x.orden - y.orden) || (x.id - y.id)).map(c => ({ id: c.id, nombre: c.nombre, en: ((c.trad || {}).en || {}).nombre || '', pt: ((c.trad || {}).pt || {}).nombre || '', n: cache.prods.filter(p => p.id_categoria === c.id).length }));
   $('#topActions').innerHTML = `<a class="top-btn wide" href="tienda.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Ver la carta</a>`;
   const c = borrador, happyProds = cache.prods.filter(p => p.happy);
   const secciones = [...new Set(cache.prods.map(p => p.subcategoria).filter(Boolean))];
@@ -863,6 +869,22 @@ function renderAjustes(){
             <div class="field"><label>Português</label><textarea data-k="menu_dia.texto.pt" maxlength="200">${esc(c.menu_dia.texto.pt)}</textarea></div></div>
           <p class="meta">Se ve arriba de la carta con el botón "Pedir menú del día". Si falta el precio o el texto, no se muestra.</p>
         </section>
+        <section class="cfg"><h3><i class="bi bi-eye"></i> Qué se ve en la carta</h3>
+          <p class="meta" style="margin-top:0">Destildá lo que no quieras mostrar. El happy hour, el menú del día y la reseña se apagan en su propio recuadro.</p>
+          ${[['estado', 'Cartel "Abierto / Cerrado" con el horario'], ['envio_info', 'Info de delivery (envío, pedido mínimo, retiro)'], ['idioma', 'Cambio de idioma (Español / English / Português)'], ['buscador', 'Buscador'], ['leyenda', 'Leyenda de alérgenos al final']]
+            .map(([k, tx]) => `<label class="chk" style="font-size:13px;margin:6px 0"><input type="checkbox" data-k="mostrar.${k}" ${c.mostrar[k] ? 'checked' : ''}> ${tx}</label>`).join('')}
+          <div class="field" style="margin-top:10px"><label>Botones de filtro debajo del buscador</label>
+            <div class="etq-grid">${[...['star', 'tacc', 'veg', 'vegan', 'lac', 'hot'].map(k => [k, RIKO_UTIL.ETIQUETAS[k].icon + ' ' + RIKO_UTIL.ETIQUETAS[k].es]), ...(c.etiquetas_propias || []).filter(e => e.es).map(e => [e.id, e.es])]
+              .map(([k, tx]) => `<label class="etq"><input type="checkbox" data-filtro="${esc(k)}" ${c.mostrar.filtros.includes(k) ? 'checked' : ''}>${esc(tx)}</label>`).join('')}</div>
+            <p class="meta">Sin ninguno tildado, la fila de filtros no aparece. Las etiquetas propias nuevas aparecen acá después de guardarlas.</p>
+          </div>
+        </section>
+        <section class="cfg"><h3><i class="bi bi-grid"></i> Categorías</h3>
+          <p class="meta" style="margin-top:0">Cambiá nombres, el orden (flechas) o borrá las que estén vacías. Para borrar una con productos, primero pasá los productos a otra categoría desde Menú.</p>
+          <div class="cat-row" style="font-size:11px;color:var(--text2)"><span>ESPAÑOL</span><span>ENGLISH</span><span>PORTUGUÊS</span><span></span></div>
+          <div id="catList"></div>
+          <button type="button" class="btn ghost" id="addCat"><i class="bi bi-plus-lg"></i> Nueva categoría</button>
+        </section>
         <section class="cfg"><h3><i class="bi bi-tags"></i> Etiquetas propias</h3>
           <p class="meta" style="margin-top:0">Se suman a las fijas (Sin TACC, Vegano, Picante…). Después las marcás en cada plato desde <b>Menú → Editar</b>.</p>
           <div class="etq-row" style="font-size:11px;color:var(--text2)"><span>ESPAÑOL</span><span>ENGLISH</span><span>PORTUGUÊS</span><span></span></div>
@@ -888,6 +910,19 @@ function renderAjustes(){
     $$('#etqList [data-edel]').forEach(el => el.onclick = () => { borrador.etiquetas_propias.splice(+el.dataset.edel, 1); sucio(); pintarEtq(); });
   };
   pintarEtq();
+  $$('#cfgForm [data-filtro]').forEach(el => el.onchange = () => { borrador.mostrar.filtros = [...$$('#cfgForm [data-filtro]')].filter(x => x.checked).map(x => x.dataset.filtro); sucio(); });
+  const pintarCats = () => {
+    $('#catList').innerHTML = borradorCats.map((c, i) => `<div class="cat-row"><input data-ci="${i}" data-cl="nombre" value="${esc(c.nombre)}" maxlength="40" placeholder="Nombre"><input data-ci="${i}" data-cl="en" value="${esc(c.en)}" maxlength="40" placeholder="${esc(c.nombre)}"><input data-ci="${i}" data-cl="pt" value="${esc(c.pt)}" maxlength="40" placeholder="${esc(c.nombre)}">
+      <span class="acts"><button type="button" class="icon-btn" data-cup="${i}" title="Subir" ${i ? '' : 'disabled'}><i class="bi bi-arrow-up"></i></button><button type="button" class="icon-btn" data-cdn="${i}" title="Bajar" ${i < borradorCats.length - 1 ? '' : 'disabled'}><i class="bi bi-arrow-down"></i></button><button type="button" class="icon-btn del" data-cdel="${i}" title="${c.n ? 'Tiene productos: no se puede borrar' : 'Borrar categoría'}" ${c.n ? 'disabled' : ''}><i class="bi bi-trash3"></i></button></span>
+      <small>${c.n ? c.n + ' producto(s)' : 'Vacía'}</small></div>`).join('');
+    $$('#catList [data-ci]').forEach(el => el.oninput = () => { borradorCats[+el.dataset.ci][el.dataset.cl] = el.value; sucio(); });
+    const mover = (i, d) => { const x = borradorCats.splice(i, 1)[0]; borradorCats.splice(i + d, 0, x); sucio(); pintarCats(); };
+    $$('#catList [data-cup]').forEach(el => el.onclick = () => mover(+el.dataset.cup, -1));
+    $$('#catList [data-cdn]').forEach(el => el.onclick = () => mover(+el.dataset.cdn, 1));
+    $$('#catList [data-cdel]').forEach(el => el.onclick = () => { borradorCats.splice(+el.dataset.cdel, 1); sucio(); pintarCats(); });
+  };
+  pintarCats();
+  $('#addCat').onclick = () => { borradorCats.push({ id: null, nombre: '', en: '', pt: '', n: 0 }); sucio(); pintarCats(); const ins = $$('#catList [data-cl="nombre"]'); ins[ins.length - 1].focus(); };
   $('#addEtq').onclick = () => { borrador.etiquetas_propias = borrador.etiquetas_propias || []; borrador.etiquetas_propias.push({ id: 'c_' + Date.now().toString(36), es: '', en: '', pt: '' }); sucio(); pintarEtq(); const ins = $$('#etqList [data-el="es"]'); ins[ins.length - 1].focus(); };
   $('#elegirHappy').onclick = modalHappy;
   $('#cfgUndo').onclick = () => { borradorSucio = false; renderAjustes(); };
@@ -897,9 +932,24 @@ function renderAjustes(){
     if (b.happy.activo && !(b.happy.pct > 0 && b.happy.pct <= 90)) { toast('El descuento del happy hour tiene que ser entre 1 y 90 %.'); return; }
     if (b.menu_dia.activo && (!(b.menu_dia.precio > 0) || !b.menu_dia.texto.es.trim())) { toast('Para mostrar el menú del día cargale el precio y qué incluye.'); return; }
     b.etiquetas_propias = (b.etiquetas_propias || []).map(e => ({ id: e.id, es: e.es.trim(), en: (e.en || '').trim(), pt: (e.pt || '').trim() })).filter(e => e.es);
+    const cs = borradorCats.map(x => Object.assign({}, x, { nombre: x.nombre.trim(), en: x.en.trim(), pt: x.pt.trim() }));
+    if (cs.some(x => !x.nombre)) { toast('Hay una categoría sin nombre: completala o borrala.'); return; }
     $('#cfgSave').disabled = true;
-    const r = await safe(() => api.config.save(b), 'Ajustes de la carta guardados.');
-    if (r) { cache.cfg = r; borradorSucio = false; renderAjustes(); } else $('#cfgSave').disabled = false;
+    const r = await safe(async () => {
+      const cfg = await api.config.save(b);
+      // Categorías: borra las quitadas, guarda nombres, traducciones y orden, y crea las nuevas.
+      for (const c of cache.cats) if (!cs.some(x => x.id === c.id)) await api.categorias.remove(c.id);
+      for (const [i, x] of cs.entries()) {
+        const viejo = cache.cats.find(c => c.id === x.id);
+        const trad = JSON.parse(JSON.stringify((viejo && viejo.trad) || {}));
+        ['en', 'pt'].forEach(l => { trad[l] = Object.assign({ nombre: '', descripcion: '' }, trad[l] || {}, { nombre: x[l] }); });
+        const datos = { nombre: x.nombre, orden: i + 1, trad };
+        if (!viejo) await api.categorias.create(datos);
+        else if (viejo.nombre !== datos.nombre || viejo.orden !== datos.orden || JSON.stringify(viejo.trad || {}) !== JSON.stringify(trad)) await api.categorias.update(x.id, datos);
+      }
+      return cfg;
+    }, 'Ajustes de la carta guardados.');
+    if (r) { cache.cfg = r; await refresh().catch(() => {}); borradorSucio = false; renderAjustes(); } else $('#cfgSave').disabled = false;
   };
 }
 function modalHappy(){

@@ -66,7 +66,9 @@
   const CONFIG_BASE = {
     horario: { dias: [0,1,2,3,4,5,6], abre: '', cierra: '' }, envio: { costo: 0, minimo: 0 }, resena_url: '',
     happy: { activo: false, desde: '19:30', hasta: '21:00', pct: 20 }, menu_dia: { activo: false, precio: 0, texto: { es: '', en: '', pt: '' } },
-    etiquetas_propias: [], secciones_trad: {}
+    etiquetas_propias: [], secciones_trad: {},
+    // Qué partes se ven en la carta (el dueño las prende/apaga en Carta → Qué se ve en la carta)
+    mostrar: { estado: true, envio_info: true, idioma: true, buscador: true, filtros: ['star', 'tacc', 'veg', 'vegan', 'lac', 'hot'], leyenda: true }
   };
   const completarConfig = d => { const c = JSON.parse(JSON.stringify(CONFIG_BASE)); d = d || {};
     Object.keys(c).forEach(k => { if (d[k] == null) return; c[k] = (typeof c[k] === 'object' && !Array.isArray(c[k])) ? Object.assign(c[k], d[k]) : d[k]; });
@@ -111,7 +113,12 @@
       subscribe(fn) { listeners.push(fn); },
       resetDemo() { try { localStorage.removeItem(KEY); } catch (e) {} db = load(); save({ tabla: '*' }); },
 
-      categorias: { async list() { return clone(db.categorias).sort((a, b) => a.orden - b.orden); } },
+      categorias: {
+        async list() { return clone(db.categorias).sort((a, b) => a.orden - b.orden); },
+        async create(d) { db = load(); const id = Math.max(0, ...db.categorias.map(c => c.id)) + 1; const c = Object.assign({ id, descripcion: '', orden: db.categorias.length + 1, trad: {} }, d); db.categorias.push(c); save({ tabla: 'categorias', tipo: 'INSERT', id }); return clone(c); },
+        async update(id, d) { db = load(); const c = db.categorias.find(x => x.id === id); if (!c) throw new Error('Categoría no encontrada'); Object.assign(c, d); save({ tabla: 'categorias', tipo: 'UPDATE', id }); return clone(c); },
+        async remove(id) { db = load(); if (db.productos.some(p => p.id_categoria === id)) throw new Error('La categoría tiene productos: pasalos a otra categoría antes de borrarla.'); db.categorias = db.categorias.filter(c => c.id !== id); save({ tabla: 'categorias', tipo: 'DELETE', id }); }
+      },
       config: {
         async get() { return completarConfig(clone(db.config)); },
         async save(d) { db = load(); db.config = completarConfig(d); save({ tabla: 'config_local', tipo: 'UPDATE', id: 1 }); return clone(db.config); }
@@ -263,7 +270,18 @@
       resetDemo() {},
 
       categorias: {
-        async list() { return chk(await sb.from('categorias').select('*').order('orden')).map(c => Object.assign({ trad: {} }, c)); }
+        async list() { return chk(await sb.from('categorias').select('*').order('orden')).map(c => Object.assign({ trad: {} }, c)); },
+        async create(d) {
+          const ult = chk(await sb.from('categorias').select('id').order('id', { ascending: false }).limit(1));
+          const id = ((ult && ult[0] && ult[0].id) || 0) + 1;
+          return chk(await sb.from('categorias').insert(Object.assign({ id, descripcion: '' }, d)).select().single());
+        },
+        async update(id, d) { return chk(await sb.from('categorias').update(d).eq('id', id).select().single()); },
+        async remove(id) {
+          const { count } = await sb.from('productos').select('id', { count: 'exact', head: true }).eq('id_categoria', id);
+          if (count) throw new Error('La categoría tiene productos: pasalos a otra categoría antes de borrarla.');
+          chk(await sb.from('categorias').delete().eq('id', id));
+        }
       },
       config: {
         async get() {
