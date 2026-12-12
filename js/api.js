@@ -19,6 +19,7 @@
     if (tel.length < 8) throw new Error('Falta un teléfono válido.');
     if (data.tipo_entrega === 'delivery' && !String(c.direccion || '').trim()) throw new Error('Falta la dirección para el delivery.');
     if (!Array.isArray(data.items) || !data.items.length) throw new Error('El pedido está vacío.');
+    if (data.idioma && !['es', 'en', 'pt'].includes(data.idioma)) data.idioma = 'es';
     if (data.medio_pago && !MEDIOS_PAGO[data.medio_pago]) throw new Error('Medio de pago inválido.');
   }
   // Medios de pago de los pedidos y categorías de gastos (iguales a los de la base).
@@ -32,7 +33,45 @@
   const fmtCant = q => { q = Number(q); const e = Math.floor(q); return q % 1 ? (e ? e + '½' : '½') : String(q); };
   // Precio de una línea: rolls enteros al precio normal + media porción al precio de la mitad.
   const subtotalDe = (prod, cant) => Math.floor(cant) * prod.precio + (cant % 1 ? Number(prod.precio_media ?? prod.precio / 2) : 0);
-  window.RIKO_UTIL = { fmtCant, subtotalDe };
+  // Hora de San Martín de los Andes (no la del celular), en minutos desde la medianoche.
+  const minutosAR = () => { try { const [h, m] = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':').map(Number); return (h % 24) * 60 + m; } catch (e) { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); } };
+  const diaAR = () => { try { return ['dom','lun','mar','mié','jue','vie','sáb'].indexOf(new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short' }).format(new Date()).replace('.', '').toLowerCase().slice(0, 3)); } catch (e) { return new Date().getDay(); } };
+  const aMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+  const enRango = (desde, hasta) => { const n = minutosAR(), a = aMin(desde), b = aMin(hasta); return a <= b ? (n >= a && n < b) : (n >= a || n < b); };
+  const happyAhora = cfg => !!(cfg && cfg.happy && cfg.happy.activo && enRango(cfg.happy.desde, cfg.happy.hasta));
+  const conHappy = (precio, cfg) => Math.round(precio * (1 - Math.min(90, Math.max(0, Number(cfg.happy.pct) || 0)) / 100) / 50) * 50;
+  // Precio que paga el cliente ahora (con happy hour si corresponde). Igual que la base.
+  const precioDe = (p, cfg) => (p.happy && happyAhora(cfg)) ? conHappy(p.precio, cfg) : p.precio;
+  const mediaDe = (p, cfg) => p.precio_media == null ? null : ((p.happy && happyAhora(cfg)) ? conHappy(p.precio_media, cfg) : Number(p.precio_media));
+  const subtotalCon = (p, cant, cfg) => Math.floor(cant) * precioDe(p, cfg) + (cant % 1 ? Number(mediaDe(p, cfg) ?? p.precio / 2) : 0);
+  const abiertoAhora = cfg => { const h = (cfg && cfg.horario) || {}; if (!h.abre || !h.cierra) return true;
+    const dias = Array.isArray(h.dias) ? h.dias : [0,1,2,3,4,5,6]; const n = minutosAR(), a = aMin(h.abre), b = aMin(h.cierra), d = diaAR();
+    if (a <= b) return dias.includes(d) && n >= a && n < b;
+    return (dias.includes(d) && n >= a) || (dias.includes((d + 6) % 7) && n < b); };
+  // Etiquetas fijas e indicaciones (los textos van en los 3 idiomas).
+  const ETIQUETAS = {
+    tacc:  { icon: '🌾', es: 'Sin TACC', en: 'Gluten-free', pt: 'Sem glúten' },
+    veg:   { icon: '🥕', es: 'Vegetariano', en: 'Vegetarian', pt: 'Vegetariano' },
+    vegan: { icon: '🌱', es: 'Vegano', en: 'Vegan', pt: 'Vegano' },
+    lac:   { icon: '🥛', es: 'Sin lactosa', en: 'Dairy-free', pt: 'Sem lactose' },
+    hot:   { icon: '🌶️', es: 'Picante', en: 'Spicy', pt: 'Picante' },
+    star:  { icon: '⭐', es: 'Recomendado', en: 'Chef’s pick', pt: 'Recomendado' }
+  };
+  const ALERGENOS = {
+    G:  { es: 'gluten', en: 'gluten', pt: 'glúten' }, L: { es: 'lácteos', en: 'dairy', pt: 'laticínios' },
+    H:  { es: 'huevo', en: 'egg', pt: 'ovo' }, FS: { es: 'frutos secos', en: 'nuts', pt: 'castanhas' },
+    P:  { es: 'pescado', en: 'fish', pt: 'peixe' }, M: { es: 'mariscos', en: 'shellfish', pt: 'frutos do mar' },
+    S:  { es: 'soja', en: 'soy', pt: 'soja' }
+  };
+  const CONFIG_BASE = {
+    horario: { dias: [0,1,2,3,4,5,6], abre: '', cierra: '' }, envio: { costo: 0, minimo: 0 }, resena_url: '',
+    happy: { activo: false, desde: '19:30', hasta: '21:00', pct: 20 }, menu_dia: { activo: false, precio: 0, texto: { es: '', en: '', pt: '' } },
+    etiquetas_propias: [], secciones_trad: {}
+  };
+  const completarConfig = d => { const c = JSON.parse(JSON.stringify(CONFIG_BASE)); d = d || {};
+    Object.keys(c).forEach(k => { if (d[k] == null) return; c[k] = (typeof c[k] === 'object' && !Array.isArray(c[k])) ? Object.assign(c[k], d[k]) : d[k]; });
+    c.menu_dia.texto = Object.assign({ es: '', en: '', pt: '' }, c.menu_dia.texto || {}); return c; };
+  window.RIKO_UTIL = { fmtCant, subtotalDe, minutosAR, enRango, happyAhora, precioDe, mediaDe, subtotalCon, abiertoAhora, ETIQUETAS, ALERGENOS, completarConfig };
 
   /* ---------------- MODO LOCAL ---------------- */
   function crearApiLocal() {
@@ -43,12 +82,14 @@
 
     function load() {
       try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {}
-      return { categorias: SEED_CATEGORIAS, productos: SEED_PRODUCTOS, pedidos: buildSeedPedidos(), ultimoNumero: 1031, gastos: [], gastosFijos: [], ultimoGasto: 0 };
+      return { categorias: SEED_CATEGORIAS, productos: SEED_PRODUCTOS, pedidos: buildSeedPedidos(), ultimoNumero: 1031, gastos: [], gastosFijos: [], ultimoGasto: 0, config: SEED_CONFIG };
     }
     let db = load();
     db.gastos = db.gastos || []; db.gastosFijos = db.gastosFijos || []; db.ultimoGasto = db.ultimoGasto || 0;
     db.pedidos.forEach(p => { if (!p.medio_pago) p.medio_pago = 'efectivo'; });
-    db.productos.forEach(p => { if (!p.opciones) p.opciones = []; if (p.subcategoria == null) p.subcategoria = ''; });
+    db.productos.forEach(p => { if (!p.opciones) p.opciones = []; if (p.subcategoria == null) p.subcategoria = ''; if (!p.etiquetas) p.etiquetas = []; if (!p.alergenos) p.alergenos = []; if (!p.trad) p.trad = {}; p.happy = !!p.happy; });
+    db.categorias.forEach(c => { if (!c.trad) c.trad = {}; });
+    if (!db.config) db.config = SEED_CONFIG;
     const emit = (ev, remoto) => listeners.forEach(fn => { try { fn(ev, remoto); } catch (e) { console.error(e); } });
     function save(ev) {
       try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
@@ -71,6 +112,10 @@
       resetDemo() { try { localStorage.removeItem(KEY); } catch (e) {} db = load(); save({ tabla: '*' }); },
 
       categorias: { async list() { return clone(db.categorias).sort((a, b) => a.orden - b.orden); } },
+      config: {
+        async get() { return completarConfig(clone(db.config)); },
+        async save(d) { db = load(); db.config = completarConfig(d); save({ tabla: 'config_local', tipo: 'UPDATE', id: 1 }); return clone(db.config); }
+      },
 
       productos: {
         async list() { return clone(db.productos).sort((a, b) => a.orden - b.orden); },
@@ -97,8 +142,14 @@
         async create(data) {
           validarPedido(data);
           db = load();
+          const cfg = completarConfig(db.config);
           let rolls = 0, hayMedia = false;
           const items = data.items.map(i => {
+            if (i.menu_dia) {
+              if (!cfg.menu_dia.activo) throw new Error('MENU: el menú del día no está disponible');
+              const c = Math.max(1, Math.min(20, Math.round(Number(i.cantidad) || 1)));
+              return { producto_id: null, nombre: 'Menú del día: ' + cfg.menu_dia.texto.es, precio: Number(cfg.menu_dia.precio), cantidad: c, nota: i.nota || '', opciones: '', subtotal: Number(cfg.menu_dia.precio) * c, menu_dia: true };
+            }
             const p = db.productos.find(x => x.id === i.producto_id);
             if (!p) throw new Error('Un producto ya no está en la carta.');
             if (p.agotado) throw new Error('AGOTADO: ' + p.nombre);
@@ -108,16 +159,22 @@
             if (p.permite_media) { rolls += cant; if (cant % 1) hayMedia = true; }
             const validas = (p.opciones || []).flatMap(g => g.items);
             (i.opciones || []).forEach(o => { if (!validas.includes(o)) throw new Error('Opción inválida en ' + p.nombre + ': ' + o); });
-            return { producto_id: p.id, nombre: p.nombre, precio: p.precio, cantidad: cant, nota: i.nota || '', opciones: (i.opciones || []).join(', '), subtotal: subtotalDe(p, cant) };
+            return { producto_id: p.id, nombre: p.nombre, precio: precioDe(p, cfg), cantidad: cant, nota: i.nota || '', opciones: (i.opciones || []).join(', '), subtotal: subtotalCon(p, cant, cfg) };
           });
           if (hayMedia && rolls < 1) throw new Error('ROLLS: los rolls tienen que sumar al menos 1 roll entero');
+          const subtotal = items.reduce((s, x) => s + x.subtotal, 0);
+          let costo_envio = 0;
+          if (data.tipo_entrega === 'delivery') {
+            if (subtotal < Number(cfg.envio.minimo || 0)) throw new Error('MINIMO: el pedido mínimo para delivery es ' + cfg.envio.minimo);
+            costo_envio = Math.max(0, Number(cfg.envio.costo || 0));
+          }
           db.ultimoNumero += 1;
           const ped = {
             id: 'p' + db.ultimoNumero, numero: db.ultimoNumero, origen: 'web', estado: 'pendiente',
             cliente: { nombre: data.cliente.nombre.trim(), telefono: data.cliente.telefono, direccion: (data.cliente.direccion || '').trim() },
             tipo_entrega: data.tipo_entrega, items, aclaraciones: (data.aclaraciones || '').trim(),
-            medio_pago: data.medio_pago || 'efectivo',
-            total: items.reduce((s, x) => s + x.subtotal, 0),
+            medio_pago: data.medio_pago || 'efectivo', idioma: data.idioma || 'es',
+            subtotal, costo_envio, total: subtotal + costo_envio,
             creado_at: now(), confirmado_at: null, listo_at: null, cancelado_at: null, demora_min: null, motivo_cancelacion: ''
           };
           db.pedidos.push(ped); save({ tabla: 'pedidos', tipo: 'INSERT', id: ped.id }); return clone(ped);
@@ -157,13 +214,16 @@
     const toProducto = r => ({ id: r.id, id_categoria: r.id_categoria, nombre: r.nombre, descripcion: r.descripcion || '',
       precio: Number(r.precio), imagen_url: r.imagen_url || '', agotado: !!r.agotado, orden: r.orden || 0,
       subcategoria: r.subcategoria || '', permite_media: !!r.permite_media, precio_media: r.precio_media == null ? null : Number(r.precio_media),
-      opciones: Array.isArray(r.opciones) ? r.opciones : [] });
+      opciones: Array.isArray(r.opciones) ? r.opciones : [],
+      etiquetas: Array.isArray(r.etiquetas) ? r.etiquetas : [], alergenos: Array.isArray(r.alergenos) ? r.alergenos : [],
+      happy: !!r.happy, trad: r.trad && typeof r.trad === 'object' ? r.trad : {} });
     const toPedido = r => ({
       id: String(r.id), numero: r.id, origen: r.origen, estado: r.estado,
       cliente: { nombre: r.cliente_nombre, telefono: r.cliente_telefono, direccion: r.cliente_direccion || '' },
       tipo_entrega: r.tipo_entrega, aclaraciones: r.aclaraciones || '', total: Number(r.total),
       creado_at: r.creado_at, confirmado_at: r.confirmado_at, listo_at: r.listo_at, cancelado_at: r.cancelado_at,
       demora_min: r.demora_min, motivo_cancelacion: r.motivo_cancelacion || '', medio_pago: r.medio_pago || 'efectivo',
+      costo_envio: Number(r.costo_envio || 0), idioma: r.idioma || 'es',
       items: (r.detalle_pedidos || []).sort((a, b) => a.id - b.id)
         .map(d => ({ producto_id: d.producto_id, nombre: d.nombre, precio: Number(d.precio), cantidad: Number(d.cantidad), nota: d.nota || '',
                      opciones: d.opciones || '', subtotal: d.subtotal == null ? Number(d.precio) * Number(d.cantidad) : Number(d.subtotal) }))
@@ -174,7 +234,7 @@
     function conectar() {
       if (canal) sb.removeChannel(canal);
       canal = sb.channel('riko-cambios');
-      (CFG.TABLAS_EN_VIVO || ['productos', 'categorias', 'pedidos']).forEach(tabla => {
+      (CFG.TABLAS_EN_VIVO || ['productos', 'categorias', 'pedidos', 'config_local']).forEach(tabla => {
         canal.on('postgres_changes', { event: '*', schema: 'public', table: tabla }, p => {
           const row = (p.new && Object.keys(p.new).length) ? p.new : p.old;
           emit({ tabla, tipo: p.eventType, id: tabla === 'pedidos' ? String(row && row.id) : row && row.id }, true);
@@ -203,7 +263,20 @@
       resetDemo() {},
 
       categorias: {
-        async list() { return chk(await sb.from('categorias').select('*').order('orden')); }
+        async list() { return chk(await sb.from('categorias').select('*').order('orden')).map(c => Object.assign({ trad: {} }, c)); }
+      },
+      config: {
+        async get() {
+          const { data, error } = await sb.from('config_local').select('datos').eq('id', 1).maybeSingle();
+          if (error) { console.warn('Ajustes del local no disponibles (falta correr carta2.sql):', error.message); return completarConfig({}); }
+          return completarConfig(data && data.datos);
+        },
+        async save(d) {
+          const datos = completarConfig(d);
+          const r = chk(await sb.from('config_local').update({ datos, actualizado_at: now() }).eq('id', 1).select('datos'));
+          if (!r || !r.length) throw new Error('No se pudieron guardar los ajustes (revisá los permisos de la base).');
+          return completarConfig(r[0].datos);
+        }
       },
 
       productos: {
@@ -212,12 +285,13 @@
         async create(d) {
           const r = chk(await sb.from('productos').insert({ id_categoria: d.id_categoria, nombre: d.nombre, descripcion: d.descripcion,
             precio: d.precio, imagen_url: d.imagen_url, agotado: !!d.agotado, orden: 9999, subcategoria: d.subcategoria || '',
-            permite_media: !!d.permite_media, precio_media: d.precio_media ?? null, opciones: d.opciones || [] }).select().single());
+            permite_media: !!d.permite_media, precio_media: d.precio_media ?? null, opciones: d.opciones || [],
+            etiquetas: d.etiquetas || [], alergenos: d.alergenos || [], happy: !!d.happy, trad: d.trad || {} }).select().single());
           return toProducto(r);
         },
         async update(id, d) {
           const campos = {};
-          ['id_categoria', 'nombre', 'descripcion', 'precio', 'imagen_url', 'agotado', 'orden', 'subcategoria', 'permite_media', 'precio_media', 'opciones'].forEach(k => { if (k in d) campos[k] = d[k]; });
+          ['id_categoria', 'nombre', 'descripcion', 'precio', 'imagen_url', 'agotado', 'orden', 'subcategoria', 'permite_media', 'precio_media', 'opciones', 'etiquetas', 'alergenos', 'happy', 'trad'].forEach(k => { if (k in d) campos[k] = d[k]; });
           return toProducto(chk(await sb.from('productos').update(campos).eq('id', id).select().single()));
         },
         async setAgotado(id, agotado) { return this.update(id, { agotado: !!agotado }); },
@@ -243,18 +317,23 @@
             p_direccion: (data.cliente.direccion || '').trim(),
             p_tipo: data.tipo_entrega,
             p_aclaraciones: (data.aclaraciones || '').trim(),
-            p_items: data.items.map(i => ({ producto_id: i.producto_id, cantidad: i.cantidad, nota: i.nota || '', opciones: i.opciones || [] })),
-            p_medio_pago: data.medio_pago || 'efectivo'
+            p_items: data.items.map(i => i.menu_dia ? { menu_dia: true, cantidad: i.cantidad, nota: i.nota || '' }
+                                                    : { producto_id: i.producto_id, cantidad: i.cantidad, nota: i.nota || '', opciones: i.opciones || [] }),
+            p_medio_pago: data.medio_pago || 'efectivo',
+            p_idioma: data.idioma || 'es'
           };
           let res = await sb.rpc('crear_pedido', args);
+          // Si la base todavía no tiene carta2.sql (sin idioma), se manda el pedido igual.
+          if (res.error && /p_idioma|Could not find the function/i.test(res.error.message)) { delete args.p_idioma; res = await sb.rpc('crear_pedido', args); }
           // Si la base todavía no tiene contable.sql (sin medio de pago), se manda el pedido igual.
           if (res.error && /p_medio_pago|function .*crear_pedido|Could not find the function/i.test(res.error.message)) {
             delete args.p_medio_pago; res = await sb.rpc('crear_pedido', args);
           }
           const r = chk(res);
           return { id: String(r.numero), numero: r.numero, total: Number(r.total), estado: 'pendiente', medio_pago: r.medio_pago || data.medio_pago || 'efectivo',
+            costo_envio: Number(r.costo_envio || 0), subtotal: Number(r.subtotal ?? r.total), idioma: r.idioma || data.idioma || 'es',
             cliente: data.cliente, tipo_entrega: data.tipo_entrega, aclaraciones: data.aclaraciones || '',
-            items: r.items.map(i => ({ nombre: i.nombre, precio: Number(i.precio), cantidad: Number(i.cantidad), nota: i.nota || '',
+            items: r.items.map(i => ({ nombre: i.nombre, precio: Number(i.precio), cantidad: Number(i.cantidad), nota: i.nota || '', menu_dia: !!i.menu_dia, happy: !!i.happy,
               opciones: i.opciones || '', subtotal: i.subtotal == null ? Number(i.precio) * Number(i.cantidad) : Number(i.subtotal) })) };
         },
         async confirmar(id, demora_min) { return upd(id, { estado: 'confirmado', confirmado_at: now(), demora_min }); },

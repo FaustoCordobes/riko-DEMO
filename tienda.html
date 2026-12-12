@@ -161,6 +161,48 @@ footer .social a{color:var(--primary)}
 .piezas{font-weight:400;color:var(--text2);font-size:12.5px}
 .warn-box{background:#4a2327;border:1px solid #dc3545;color:#ffd5d9;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:10px}
 
+/* Idiomas */
+.langs{position:absolute;right:10px;top:10px;z-index:3;display:flex;gap:4px;background:rgba(20,18,17,.72);border:1px solid var(--border);border-radius:20px;padding:3px}
+.langs button{border:0;background:transparent;color:var(--text);font-weight:700;font-size:12.5px;border-radius:16px;padding:6px 10px;min-width:40px}
+.langs button.active{background:var(--primary);color:#23211F}
+.status.closed::before{background:var(--danger)}
+.status .hint{color:var(--text2)}
+/* Buscador y filtros */
+.tools{margin:0 4px 8px}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:0 14px}
+.search i{color:var(--primary)}
+.search input{flex:1;background:transparent;border:0;color:var(--text);padding:11px 0;outline:none}
+.search button{background:none;border:0;color:var(--text2);font-size:20px;line-height:1}
+.filtros{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.filtros::-webkit-scrollbar{display:none}
+.filtros button{flex:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:18px;padding:6px 11px;font-size:12.5px;font-weight:600}
+.filtros button.on{background:#4a3a28;border-color:var(--primary);color:#f3c58f}
+/* Banda de info, happy hour y menú del día */
+.info{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 4px 10px;font-size:12.5px;color:var(--text2)}
+.info b{color:var(--text)}
+.promo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--primary);background:linear-gradient(90deg,#3d3226,#2f2b29);border-radius:12px;padding:12px 14px;margin:0 4px 10px}
+.promo .ic{font-size:26px}
+.promo .tx{flex:1;min-width:200px;font-size:14px;line-height:1.4}
+.promo .tx b{color:#f3c58f;font-size:15px}
+.promo .now{display:inline-block;background:var(--danger);color:#fff;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;margin-left:6px}
+.promo .pr{font-weight:800;color:var(--primary);font-size:18px;white-space:nowrap}
+.promo button{border:0;border-radius:18px;background:var(--primary);color:#23211F;font-weight:700;padding:8px 14px}
+/* Indicaciones bajo el plato */
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--border);background:var(--card2);border-radius:6px;padding:1px 6px;font-size:11.5px;color:var(--text)}
+.tag.star{border-color:#c9a227;color:#f2d06b}
+.tag.hot{border-color:#b9472f;color:#ff9a7f}
+.tag.vegan,.tag.veg{border-color:#3f7d4a;color:#9fdcaa}
+.tag.propia{border-color:var(--primary);color:#f3c58f}
+.alg{font-size:11.5px;color:var(--text2);margin-top:4px}
+.alg b{color:var(--text);font-weight:600}
+.c-old{font-size:12.5px;color:var(--text2);text-decoration:line-through;text-align:right}
+.c-hh{display:inline-block;background:var(--danger);color:#fff;border-radius:5px;padding:0 6px;font-size:11px;font-weight:800;margin-bottom:2px}
+.legend{margin:18px 4px 0;font-size:12.5px;color:var(--text2);line-height:1.5;border-top:1px dashed var(--border);padding-top:10px}
+.resena{display:inline-flex;align-items:center;gap:6px;margin:0 0 16px;border:1px solid var(--primary);color:var(--primary);text-decoration:none;border-radius:18px;padding:7px 14px;font-weight:600}
+.cerrado-box{background:#3a2a2a;border:1px solid #8a4a4a;color:#f2d2d2;border-radius:10px;padding:9px 12px;font-size:13px;margin-top:10px}
+.sum{display:flex;justify-content:space-between;font-size:14px;color:var(--text2);margin-top:8px}
+
 @media (max-width:420px){ .c-img{width:96px;height:96px} .card{min-height:116px} .dlg-img{height:170px} .dlg-bg{padding:0;align-items:flex-end} .dlg{border-radius:16px 16px 0 0;max-height:96vh} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -171,26 +213,35 @@ footer .social a{color:var(--primary)}
   <div class="head">
     <div class="hero" role="img" aria-label="Sushi de Riko"></div>
     <div class="logo" aria-hidden="true"></div>
+    <div class="langs" id="langs" role="group" aria-label="Idioma / Language"></div>
   </div>
   <h1>Riko Sushi & Wok - San Martín de los Andes.</h1>
-  <p class="status" id="status">Tocá un producto para sumarlo a tu pedido.</p>
+  <p class="status" id="status">…</p>
+  <div class="info" id="info"></div>
+  <div class="tools">
+    <label class="search"><i class="bi bi-search"></i><input id="q" type="search" autocomplete="off"><button type="button" id="qX" hidden aria-label="Borrar">&times;</button></label>
+    <div class="filtros" id="filtros"></div>
+  </div>
+  <div id="promos"></div>
   <nav class="cats" id="cats"></nav>
-  <main id="menu"><p class="empty">Cargando la carta…</p></main>
+  <main id="menu"><p class="empty">…</p></main>
+  <p class="legend" id="legend"></p>
 
   <footer>
-    <div>Página oficial de Riko Sushi & Wok en San Martín de los Andes</div>
+    <a class="resena" id="resena" href="#" target="_blank" rel="noopener" hidden><i class="bi bi-google"></i><span></span></a>
+    <div id="footTxt">Página oficial de Riko Sushi & Wok en San Martín de los Andes</div>
     <div class="social">
       <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
       <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
     </div>
     <div class="owner">
-      <span>Propiedad de <b>Cordobes Fausto</b></span>
-      <a href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20carta%20de%20Riko%20y%20quiero%20una%20para%20mi%20negocio" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>Contacto</a>
+      <span><span id="ownerTxt">Propiedad de</span> <b>Cordobes Fausto</b></span>
+      <a href="https://wa.me/5492944242906?text=Hola%20Fausto%2C%20vi%20la%20carta%20de%20Riko%20y%20quiero%20una%20para%20mi%20negocio" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i><span id="contactoTxt">Contacto</span></a>
     </div>
   </footer>
 </div>
 
-<button class="fab" id="fab"><i class="bi bi-cart3"></i>Ver mi pedido <span class="n" id="fabN">0</span> <span id="fabT"></span></button>
+<button class="fab" id="fab"><i class="bi bi-cart3"></i><span id="fabTxt">Ver mi pedido</span> <span class="n" id="fabN">0</span> <span id="fabT"></span></button>
 
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="dlg-bg" id="dlgBg"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" id="dlg"></div></div>
@@ -202,46 +253,146 @@ footer .social a{color:var(--primary)}
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=7"></script>
-<script src="js/seed.js?v=7"></script>
-<script src="js/api.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="js/seed.js?v=8"></script>
+<script src="js/api.js?v=8"></script>
 <script>
 {
 const CFG = window.RIKO_CONFIG;
-const { fmtCant, subtotalDe } = window.RIKO_UTIL;
+const U = window.RIKO_UTIL;
+const { fmtCant, ETIQUETAS, ALERGENOS } = U;
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const precio = n => '$' + Number(n).toFixed(2);
 const pesos = n => '$' + Number(n).toLocaleString('es-AR', {maximumFractionDigits:2});
 
-let cats = [], prods = [], catActiva = 'all';
-// Carrito: { [clave]: {pid, cantidad, nota, opciones:[]} }. La clave junta el plato y sus opciones,
-// así "Nikkei sin TACC" y "Nikkei" quedan en líneas separadas. Se recuerda en este celular.
+/* ===== Textos de la tienda en 3 idiomas (el pedido le llega al local siempre en español) ===== */
+const T = {
+ es: { hint:'Tocá un producto para sumarlo a tu pedido.', open:'Abierto · cierra a las {h}', closed:'Cerrado · abre a las {h}', closedToday:'Hoy cerrado',
+   search:'Buscar en la carta…', all:'Todas las categorías', nores:'No encontramos platos con esa búsqueda o filtro.', clear:'Ver todo',
+   envio:'Delivery: envío {c}', minimo:'Pedido mínimo para delivery: {m}', retiro:'Retiro en el local sin cargo',
+   hh_title:'Happy hour', hh_txt:'{p}% off en los productos marcados, de {a} a {b}.', hh_now:'¡AHORA!', hh_today:'Hoy',
+   day_title:'Menú del día', day_add:'Pedir menú del día', day_name:'Menú del día',
+   add:'+ Agregar', out:'Sin stock', ribbon:'AGOTADO', inCart:'En tu pedido: {n} · + Otro', half:'+ ½', oneRoll:'+ 1 roll', halfRoll:'½ roll {p}',
+   can:'Podés pedirlo', quitar:'quitar ingredientes', contains:'Contiene', hh_badge:'Happy hour −{p}%',
+   rollsNote:'<b>Rolls de 10 piezas.</b> Pedís mínimo 1 roll entero y después sumás de a <b>½ roll (5 piezas)</b>. Las mitades se pueden combinar entre rolls distintos.',
+   optsNote:'Los platos marcados se pueden pedir <b>sin TACC</b> o <b>sin algún ingrediente</b>: tocá el plato y marcá lo que quieras.',
+   legend:'Alérgenos: {l}. Si tenés una alergia o intolerancia, avisale al local en la aclaración del pedido.',
+   personal:'Personalizá tu plato (opcional)', personalHelp:'Marcá lo que quieras cambiar. <b>Si no marcás nada, el plato va como está en la carta.</b> Lo que marques le llega al local junto con tu pedido.',
+   willOrder:'Vas a pedir:', noChanges:'Sin cambios: va como está en la carta.', addPrice:'Agregar · {p}', exit:'Salir', close:'Cerrar',
+   cart:'Mi pedido', see:'Ver mi pedido', empty:'No hay productos en tu pedido.', pieces:'({n} piezas)', soldNow:'Se agotó recién. Sacalo del pedido para poder enviarlo.',
+   note:'Aclaración para este producto (ej: sin palta)', missingRoll:'<b>Falta medio roll.</b> Los rolls se piden de a 1 roll entero como mínimo (podés combinar dos mitades distintas). Sumá ½ roll para poder enviar el pedido.',
+   subtotal:'Subtotal', shipping:'Envío', total:'Total del pedido:', belowMin:'Para delivery el pedido mínimo es {m}. Te faltan {f}, o elegí retiro en el local.',
+   closedCart:'El local está cerrado ahora. Podés mandar el pedido igual: te lo confirman cuando abran ({h}).',
+   data:'Tus datos', name:'Nombre y apellido *', nameErr:'Poné tu nombre.', phone:'Tu WhatsApp * (con característica, ej: 2944 123456)', phoneErr:'Poné un teléfono válido para que el local te confirme.',
+   how:'¿Cómo lo recibís?', delivery:'Delivery', pickup:'Retiro en el local', addr:'Dirección completa *', addrPh:'Calle, número, piso, barrio', addrErr:'Poné la dirección para el delivery.',
+   pay:'¿Cómo pagás?', cash:'Efectivo', transfer:'Transferencia', mp:'Mercado Pago', notes:'Aclaraciones del pedido', notesPh:'Ej: tocar timbre 2B, llevar cambio, alergias',
+   send:'Enviar pedido por WhatsApp', sending:'Enviando…', sent:'Pedido enviado', yourOrder:'Tu pedido es el', sentTxt:'Total <b>{t}</b>. El local lo va a confirmar por WhatsApp y te va a decir la demora.',
+   waHint:'Si WhatsApp no se abrió solo, tocá el botón para mandar el resumen.', openWa:'Abrir WhatsApp', another:'Hacer otro pedido',
+   errSold:'Un producto se agotó recién. Lo marcamos en rojo: sacalo y volvé a enviar.', errRolls:'Los rolls se piden de a 1 roll entero como mínimo. Sumá ½ roll y volvé a enviar.',
+   errChanged:'El local cambió algo de la carta recién. Revisá tu pedido y volvé a enviar.', errMin:'No llegás al pedido mínimo para delivery ({m}).', errNet:'No se pudo enviar el pedido. Revisá tu conexión y probá de nuevo.',
+   added:'Agregaste {x}', soldOut:'{x} está agotado', review:'Dejanos tu reseña en Google', foot:'Página oficial de Riko Sushi & Wok en San Martín de los Andes', owner:'Propiedad de', contact:'Contacto', loading:'Cargando la carta…', loadErr:'No se pudo cargar la carta. Probá de nuevo en unos segundos.' },
+ en: { hint:'Tap a dish to add it to your order.', open:'Open · closes at {h}', closed:'Closed · opens at {h}', closedToday:'Closed today',
+   search:'Search the menu…', all:'All categories', nores:'No dishes match your search or filter.', clear:'Show all',
+   envio:'Delivery: {c} fee', minimo:'Minimum order for delivery: {m}', retiro:'Free pick-up at the restaurant',
+   hh_title:'Happy hour', hh_txt:'{p}% off marked items, from {a} to {b}.', hh_now:'NOW!', hh_today:'Today',
+   day_title:'Today’s set menu', day_add:'Order set menu', day_name:'Set menu',
+   add:'+ Add', out:'Sold out', ribbon:'SOLD OUT', inCart:'In your order: {n} · + Another', half:'+ ½', oneRoll:'+ 1 roll', halfRoll:'½ roll {p}',
+   can:'You can order it', quitar:'without some ingredients', contains:'Contains', hh_badge:'Happy hour −{p}%',
+   rollsNote:'<b>Rolls come in 10 pieces.</b> Order at least 1 full roll, then add <b>½ rolls (5 pieces)</b>. Halves can be mixed between different rolls.',
+   optsNote:'Marked dishes can be ordered <b>gluten-free</b> or <b>without some ingredients</b>: tap the dish and tick what you want.',
+   legend:'Allergens: {l}. If you have an allergy or intolerance, please tell the restaurant in the order notes.',
+   personal:'Customize your dish (optional)', personalHelp:'Tick what you want to change. <b>If you tick nothing, the dish comes as described on the menu.</b> Your choices are sent to the restaurant with your order.',
+   willOrder:'You will order:', noChanges:'No changes: as described on the menu.', addPrice:'Add · {p}', exit:'Close', close:'Close',
+   cart:'My order', see:'View my order', empty:'Your order is empty.', pieces:'({n} pieces)', soldNow:'Just sold out. Remove it to send your order.',
+   note:'Note for this item (e.g. no avocado)', missingRoll:'<b>Half a roll missing.</b> Rolls are ordered as at least 1 full roll (you can mix two different halves). Add ½ roll to send your order.',
+   subtotal:'Subtotal', shipping:'Delivery fee', total:'Order total:', belowMin:'The minimum for delivery is {m}. You need {f} more, or choose pick-up.',
+   closedCart:'The restaurant is closed right now. You can still send your order: they will confirm it when they open ({h}).',
+   data:'Your details', name:'Full name *', nameErr:'Please enter your name.', phone:'Your WhatsApp * (with area code)', phoneErr:'Please enter a valid phone so the restaurant can confirm.',
+   how:'How do you want it?', delivery:'Delivery', pickup:'Pick up', addr:'Full address *', addrPh:'Street, number, floor, neighbourhood', addrErr:'Please enter the delivery address.',
+   pay:'How will you pay?', cash:'Cash', transfer:'Bank transfer', mp:'Mercado Pago', notes:'Order notes', notesPh:'E.g. doorbell 2B, bring change, allergies',
+   send:'Send order via WhatsApp', sending:'Sending…', sent:'Order sent', yourOrder:'Your order number is', sentTxt:'Total <b>{t}</b>. The restaurant will confirm it on WhatsApp and tell you the waiting time.',
+   waHint:'If WhatsApp did not open, tap the button to send the summary.', openWa:'Open WhatsApp', another:'New order',
+   errSold:'An item just sold out. It is marked in red: remove it and send again.', errRolls:'Rolls are ordered as at least 1 full roll. Add ½ roll and send again.',
+   errChanged:'The restaurant just changed the menu. Check your order and send again.', errMin:'Your order is below the delivery minimum ({m}).', errNet:'The order could not be sent. Check your connection and try again.',
+   added:'Added {x}', soldOut:'{x} is sold out', review:'Review us on Google', foot:'Official page of Riko Sushi & Wok in San Martín de los Andes', owner:'Made by', contact:'Contact', loading:'Loading the menu…', loadErr:'The menu could not be loaded. Please try again in a few seconds.' },
+ pt: { hint:'Toque em um prato para adicioná-lo ao pedido.', open:'Aberto · fecha às {h}', closed:'Fechado · abre às {h}', closedToday:'Hoje fechado',
+   search:'Buscar no cardápio…', all:'Todas as categorias', nores:'Nenhum prato encontrado com essa busca ou filtro.', clear:'Ver tudo',
+   envio:'Delivery: taxa de entrega {c}', minimo:'Pedido mínimo para entrega: {m}', retiro:'Retirada no local sem custo',
+   hh_title:'Happy hour', hh_txt:'{p}% de desconto nos produtos marcados, das {a} às {b}.', hh_now:'AGORA!', hh_today:'Hoje',
+   day_title:'Menu do dia', day_add:'Pedir menu do dia', day_name:'Menu do dia',
+   add:'+ Adicionar', out:'Esgotado', ribbon:'ESGOTADO', inCart:'No seu pedido: {n} · + Outro', half:'+ ½', oneRoll:'+ 1 roll', halfRoll:'½ roll {p}',
+   can:'Pode pedir', quitar:'sem alguns ingredientes', contains:'Contém', hh_badge:'Happy hour −{p}%',
+   rollsNote:'<b>Rolls de 10 peças.</b> Peça no mínimo 1 roll inteiro e depois adicione <b>½ roll (5 peças)</b>. As metades podem ser de rolls diferentes.',
+   optsNote:'Os pratos marcados podem ser pedidos <b>sem glúten</b> ou <b>sem algum ingrediente</b>: toque no prato e marque o que quiser.',
+   legend:'Alérgenos: {l}. Se você tem alergia ou intolerância, avise o restaurante na observação do pedido.',
+   personal:'Personalize seu prato (opcional)', personalHelp:'Marque o que quiser mudar. <b>Se não marcar nada, o prato vem como está no cardápio.</b> O que você marcar chega ao restaurante com o pedido.',
+   willOrder:'Você vai pedir:', noChanges:'Sem mudanças: como está no cardápio.', addPrice:'Adicionar · {p}', exit:'Sair', close:'Fechar',
+   cart:'Meu pedido', see:'Ver meu pedido', empty:'Seu pedido está vazio.', pieces:'({n} peças)', soldNow:'Acabou de esgotar. Tire do pedido para poder enviá-lo.',
+   note:'Observação para este item (ex: sem abacate)', missingRoll:'<b>Falta meio roll.</b> Os rolls são pedidos com no mínimo 1 roll inteiro (pode combinar duas metades diferentes). Adicione ½ roll para enviar o pedido.',
+   subtotal:'Subtotal', shipping:'Taxa de entrega', total:'Total do pedido:', belowMin:'O pedido mínimo para entrega é {m}. Faltam {f}, ou escolha retirar no local.',
+   closedCart:'O restaurante está fechado agora. Você pode enviar o pedido mesmo assim: eles confirmam quando abrirem ({h}).',
+   data:'Seus dados', name:'Nome e sobrenome *', nameErr:'Coloque seu nome.', phone:'Seu WhatsApp * (com DDD)', phoneErr:'Coloque um telefone válido para o restaurante confirmar.',
+   how:'Como você quer receber?', delivery:'Entrega', pickup:'Retirar no local', addr:'Endereço completo *', addrPh:'Rua, número, andar, bairro', addrErr:'Coloque o endereço para a entrega.',
+   pay:'Como vai pagar?', cash:'Dinheiro', transfer:'Transferência', mp:'Mercado Pago', notes:'Observações do pedido', notesPh:'Ex: campainha 2B, levar troco, alergias',
+   send:'Enviar pedido pelo WhatsApp', sending:'Enviando…', sent:'Pedido enviado', yourOrder:'O número do seu pedido é', sentTxt:'Total <b>{t}</b>. O restaurante vai confirmar pelo WhatsApp e informar o tempo de espera.',
+   waHint:'Se o WhatsApp não abriu, toque no botão para enviar o resumo.', openWa:'Abrir WhatsApp', another:'Fazer outro pedido',
+   errSold:'Um produto acabou de esgotar. Está marcado em vermelho: tire e envie de novo.', errRolls:'Os rolls são pedidos com no mínimo 1 roll inteiro. Adicione ½ roll e envie de novo.',
+   errChanged:'O restaurante acabou de mudar o cardápio. Revise o pedido e envie de novo.', errMin:'Seu pedido não chega ao mínimo para entrega ({m}).', errNet:'Não foi possível enviar o pedido. Verifique a conexão e tente de novo.',
+   added:'Você adicionou {x}', soldOut:'{x} está esgotado', review:'Avalie-nos no Google', foot:'Página oficial do Riko Sushi & Wok em San Martín de los Andes', owner:'Feito por', contact:'Contato', loading:'Carregando o cardápio…', loadErr:'Não foi possível carregar o cardápio. Tente de novo em alguns segundos.' }
+};
+const IDIOMAS = { es: 'ES', en: 'EN', pt: 'PT' };
+const NOMBRE_IDIOMA = { es: 'Español', en: 'Inglés', pt: 'Portugués' };
+let lang = (() => { try { const l = localStorage.getItem('riko_lang'); if (T[l]) return l; } catch(e) {} const n = (navigator.language || 'es').slice(0, 2).toLowerCase(); return T[n] ? n : 'es'; })();
+const t = (k, v = {}) => String((T[lang] && T[lang][k]) ?? T.es[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+const LI = { en: 0, pt: 1 };
+
+/* ===== Datos ===== */
+let cats = [], prods = [], cfg = U.completarConfig({}), catActiva = 'all', busqueda = '', filtros = new Set();
+// Carrito: { [clave]: {pid, cantidad, nota, opciones:[]} }. La clave junta el plato y sus opciones. "menu" = menú del día.
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem('riko_cart') || '{}') || {}; } catch(e) { cart = {}; }
-Object.keys(cart).forEach(k => { const l = cart[k]; if (!l || typeof l !== 'object') { delete cart[k]; return; } if (!l.pid) l.pid = +String(k).split('|')[0]; if (!Array.isArray(l.opciones)) l.opciones = []; if (l.nota == null) l.nota = ''; });
+Object.keys(cart).forEach(k => { const l = cart[k]; if (!l || typeof l !== 'object') { delete cart[k]; return; } if (!l.pid) l.pid = k === 'menu' ? 'menu' : +String(k).split('|')[0]; if (!Array.isArray(l.opciones)) l.opciones = []; if (l.nota == null) l.nota = ''; });
 let datos = {nombre:'', telefono:'', direccion:'', tipo:'delivery', aclaraciones:'', medio:'efectivo'};
 try { Object.assign(datos, JSON.parse(localStorage.getItem('riko_cliente') || '{}')); } catch(e) {}
 const guardar = () => { try { localStorage.setItem('riko_cart', JSON.stringify(cart)); localStorage.setItem('riko_cliente', JSON.stringify(datos)); } catch(e) {} };
 
-function toast(t){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
-const byId = id => prods.find(p => p.id === id);
+function toast(x){ const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = x; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
+
+// Menú del día como si fuera un producto más del carrito.
+const menuDia = () => cfg.menu_dia.activo && Number(cfg.menu_dia.precio) > 0 && (cfg.menu_dia.texto.es || '').trim()
+  ? { id: 'menu', menu: true, nombre: t('day_name'), descripcion: cfg.menu_dia.texto[lang] || cfg.menu_dia.texto.es, precio: Number(cfg.menu_dia.precio), opciones: [], permite_media: false, agotado: false } : null;
+const byId = id => id === 'menu' ? menuDia() : prods.find(p => p.id === id);
 const claveDe = (pid, opciones) => pid + (opciones && opciones.length ? '|' + [...opciones].sort().join('|') : '');
 const lineas = () => Object.entries(cart).map(([key, v]) => ({key, p: byId(v.pid), ...v})).filter(l => l.p && l.cantidad > 0);
-const subLinea = l => subtotalDe(l.p, l.cantidad);
-const totalCarrito = () => lineas().reduce((s, l) => s + (l.p.agotado ? 0 : subLinea(l)), 0);
+const precioDe = p => p.menu ? p.precio : U.precioDe(p, cfg);
+const mediaDe = p => U.mediaDe(p, cfg);
+const subLinea = l => l.p.menu ? l.p.precio * l.cantidad : U.subtotalCon(l.p, l.cantidad, cfg);
+const subtotalCarrito = () => lineas().reduce((s, l) => s + (l.p.agotado ? 0 : subLinea(l)), 0);
+const costoEnvio = () => datos.tipo === 'delivery' ? Math.max(0, Number(cfg.envio.costo) || 0) : 0;
+const faltaMinimo = () => datos.tipo === 'delivery' && Number(cfg.envio.minimo) > 0 && subtotalCarrito() < Number(cfg.envio.minimo);
 const cantProd = pid => lineas().filter(l => l.pid === pid).reduce((s, l) => s + l.cantidad, 0);
 const esRoll = p => !!(p && p.permite_media);
 const rollsEnCarrito = () => lineas().filter(l => esRoll(l.p)).reduce((s, l) => s + l.cantidad, 0);
 const rollsIncompletos = () => { const r = rollsEnCarrito(); return r > 0 && r < 1; };
 const tieneOpc = p => Array.isArray(p.opciones) && p.opciones.some(g => g.items && g.items.length);
-const piezas = (l) => esRoll(l.p) ? ` <span class="piezas">(${l.cantidad * 10} piezas)</span>` : '';
-const resumenOpc = p => p.opciones.map(g => /TACC/i.test(g.titulo) ? 'sin TACC' : /quitar/i.test(g.titulo) ? 'quitar ingredientes' : g.titulo).join(' · ');
+const enHappy = p => !!(p && p.happy && U.happyAhora(cfg));
+
+/* ===== Traducciones de la carta ===== */
+const nomP = p => p.menu ? p.nombre : ((lang !== 'es' && p.trad && p.trad[lang] && p.trad[lang].nombre) || p.nombre);
+const desP = p => p.menu ? p.descripcion : ((lang !== 'es' && p.trad && p.trad[lang] && p.trad[lang].descripcion) || p.descripcion || '');
+const nomC = c => (lang !== 'es' && c.trad && c.trad[lang] && c.trad[lang].nombre) || c.nombre;
+const desC = c => (lang !== 'es' && c.trad && c.trad[lang] && c.trad[lang].descripcion) || c.descripcion || '';
+const nomSub = sb => (lang !== 'es' && cfg.secciones_trad && cfg.secciones_trad[sb] && cfg.secciones_trad[sb][LI[lang]]) || sb;
+const tituloOpc = (p, gi) => (lang !== 'es' && p.trad && p.trad[lang] && p.trad[lang].opciones && p.trad[lang].opciones[gi] && p.trad[lang].opciones[gi].titulo) || p.opciones[gi].titulo;
+const itemOpc = (p, gi, ii) => (lang !== 'es' && p.trad && p.trad[lang] && p.trad[lang].opciones && p.trad[lang].opciones[gi] && (p.trad[lang].opciones[gi].items || [])[ii]) || p.opciones[gi].items[ii];
+const opcTrad = (p, o) => { for (let gi = 0; gi < (p.opciones || []).length; gi++) { const ii = (p.opciones[gi].items || []).indexOf(o); if (ii >= 0) return itemOpc(p, gi, ii); } return o; };
+const nomEtq = id => { if (ETIQUETAS[id]) return ETIQUETAS[id][lang]; const c = (cfg.etiquetas_propias || []).find(x => x.id === id); return c ? (c[lang] || c.es) : ''; };
+const resumenOpc = p => p.opciones.map((g, gi) => /TACC/i.test(g.titulo) ? ETIQUETAS.tacc[lang].toLowerCase() : /quitar/i.test(g.titulo) ? t('quitar') : tituloOpc(p, gi)).join(' · ');
 
 async function cargar(){
-  [cats, prods] = await Promise.all([api.categorias.list(), api.productos.list()]);
-  // Saca del carrito lo que ya no existe en la carta y las opciones que el local sacó.
+  [cats, prods, cfg] = await Promise.all([api.categorias.list(), api.productos.list(), api.config ? api.config.get() : Promise.resolve(U.completarConfig({}))]);
   Object.entries(cart).forEach(([k, l]) => {
     const p = byId(l.pid); if (!p) { delete cart[k]; return; }
     if (!esRoll(p) && l.cantidad % 1) l.cantidad = Math.ceil(l.cantidad);
@@ -249,94 +400,147 @@ async function cargar(){
     const ok = l.opciones.filter(o => validas.includes(o));
     if (ok.length !== l.opciones.length) { delete cart[k]; const nk = claveDe(l.pid, ok); const prev = cart[nk]; cart[nk] = prev ? {...prev, cantidad: Math.min(20, prev.cantidad + l.cantidad)} : {...l, opciones: ok}; }
   });
-  guardar(); pintar();
+  guardar(); pintarFijos(); pintar();
 }
 
-/* ---------- Carta ---------- */
+/* ===== Partes fijas de la página (cambian con el idioma o los ajustes del local) ===== */
+function pintarFijos(){
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang === 'en' ? 'en' : 'es-AR';
+  $('#langs').innerHTML = Object.entries(IDIOMAS).map(([k, v]) => `<button type="button" data-lang="${k}" class="${k === lang ? 'active' : ''}" aria-pressed="${k === lang}">${v}</button>`).join('');
+  const h = cfg.horario || {};
+  if (h.abre && h.cierra) {
+    const abierto = U.abiertoAhora(cfg);
+    $('#status').className = 'status' + (abierto ? '' : ' closed');
+    $('#status').innerHTML = `${esc(abierto ? t('open', {h: h.cierra}) : t('closed', {h: h.abre}))} · <span class="hint">${esc(t('hint'))}</span>`;
+  } else { $('#status').className = 'status'; $('#status').innerHTML = `<span class="hint">${esc(t('hint'))}</span>`; }
+  const inf = [];
+  if (Number(cfg.envio.costo) > 0) inf.push(`<span><i class="bi bi-scooter"></i> ${esc(t('envio', {c: pesos(cfg.envio.costo)}))}</span>`);
+  if (Number(cfg.envio.minimo) > 0) inf.push(`<span>${esc(t('minimo', {m: pesos(cfg.envio.minimo)}))}</span>`);
+  if (inf.length) inf.push(`<span><i class="bi bi-shop"></i> ${esc(t('retiro'))}</span>`);
+  $('#info').innerHTML = inf.join('');
+  $('#q').placeholder = t('search'); $('#q').value = busqueda; $('#qX').hidden = !busqueda;
+  $('#filtros').innerHTML = ['star', 'tacc', 'veg', 'vegan', 'lac', 'hot'].map(k => `<button type="button" data-filtro="${k}" class="${filtros.has(k) ? 'on' : ''}" aria-pressed="${filtros.has(k)}">${ETIQUETAS[k].icon} ${esc(ETIQUETAS[k][lang])}</button>`).join('');
+  // Happy hour y menú del día
+  let pr = '';
+  if (cfg.happy.activo && prods.some(p => p.happy && !p.agotado)) {
+    pr += `<div class="promo"><span class="ic">🍻</span><div class="tx"><b>${esc(t('hh_title'))}</b>${U.happyAhora(cfg) ? `<span class="now">${esc(t('hh_now'))}</span>` : ` · ${esc(t('hh_today'))}`}<br>${esc(t('hh_txt', {p: cfg.happy.pct, a: cfg.happy.desde, b: cfg.happy.hasta}))}</div></div>`;
+  }
+  const md = menuDia();
+  if (md) pr += `<div class="promo"><span class="ic">🍱</span><div class="tx"><b>${esc(t('day_title'))}</b><br>${esc(md.descripcion)}</div><span class="pr">${pesos(md.precio)}</span><button type="button" data-add="menu" data-d="1">${esc(t('day_add'))}</button></div>`;
+  $('#promos').innerHTML = pr;
+  $('#legend').textContent = t('legend', {l: Object.entries(ALERGENOS).map(([k, v]) => `${k} ${v[lang]}`).join(' · ')});
+  const r = $('#resena');
+  if (cfg.resena_url) { r.hidden = false; r.href = cfg.resena_url; r.querySelector('span').textContent = t('review'); } else r.hidden = true;
+  $('#footTxt').textContent = t('foot'); $('#ownerTxt').textContent = t('owner'); $('#contactoTxt').textContent = t('contact'); $('#fabTxt').textContent = t('see');
+}
+
+/* ===== Carta ===== */
+function etiquetasHTML(p){
+  const et = (p.etiquetas || []).filter(e => nomEtq(e));
+  const tags = et.map(e => `<span class="tag ${ETIQUETAS[e] ? e : 'propia'}">${ETIQUETAS[e] ? ETIQUETAS[e].icon + ' ' : ''}${esc(nomEtq(e))}</span>`).join('');
+  const alg = (p.alergenos || []).filter(a => ALERGENOS[a]).map(a => ALERGENOS[a][lang]);
+  return (tags ? `<div class="tags">${tags}</div>` : '') + (alg.length ? `<div class="alg"><b>${esc(t('contains'))}:</b> ${esc(alg.join(', '))}</div>` : '');
+}
 function tarjeta(p){
   const q = cantProd(p.id);
   const k = claveDe(p.id, []);
   let ctrl;
-  if (p.agotado) ctrl = `<button class="c-add" disabled>Sin stock</button>`;
-  else if (tieneOpc(p)) ctrl = q ? `<button class="c-add" data-plato="${p.id}">En tu pedido: ${q} · + Otro</button>` : `<button class="c-add" data-plato="${p.id}">+ Agregar</button>`;
-  else if (esRoll(p)) ctrl = cart[k] ? `<div class="qty"><button data-add="${esc(k)}" data-d="-0.5" aria-label="Quitar medio roll">−</button><span class="half">${fmtCant(cart[k].cantidad)}</span><button data-add="${esc(k)}" data-d="0.5" aria-label="Sumar medio roll">+</button></div>`
-    : rollsEnCarrito() >= 1 ? `<button class="c-half" data-add="${esc(k)}" data-d="0.5">+ ½</button><button class="c-add" data-add="${esc(k)}" data-d="1">+ 1 roll</button>`
-    : `<button class="c-add" data-add="${esc(k)}" data-d="1">+ Agregar</button>`;
-  else ctrl = q ? `<div class="qty"><button data-add="${esc(k)}" data-d="-1" aria-label="Quitar uno">−</button><span>${q}</span><button data-add="${esc(k)}" data-d="1" aria-label="Sumar uno">+</button></div>`
-    : `<button class="c-add" data-add="${esc(k)}" data-d="1">+ Agregar</button>`;
+  if (p.agotado) ctrl = `<button class="c-add" disabled>${esc(t('out'))}</button>`;
+  else if (tieneOpc(p)) ctrl = q ? `<button class="c-add" data-plato="${p.id}">${esc(t('inCart', {n: q}))}</button>` : `<button class="c-add" data-plato="${p.id}">${esc(t('add'))}</button>`;
+  else if (esRoll(p)) ctrl = cart[k] ? `<div class="qty"><button data-add="${esc(k)}" data-d="-0.5" aria-label="−½">−</button><span class="half">${fmtCant(cart[k].cantidad)}</span><button data-add="${esc(k)}" data-d="0.5" aria-label="+½">+</button></div>`
+    : rollsEnCarrito() >= 1 ? `<button class="c-half" data-add="${esc(k)}" data-d="0.5">${esc(t('half'))}</button><button class="c-add" data-add="${esc(k)}" data-d="1">${esc(t('oneRoll'))}</button>`
+    : `<button class="c-add" data-add="${esc(k)}" data-d="1">${esc(t('add'))}</button>`;
+  else ctrl = q ? `<div class="qty"><button data-add="${esc(k)}" data-d="-1" aria-label="−1">−</button><span>${q}</span><button data-add="${esc(k)}" data-d="1" aria-label="+1">+</button></div>`
+    : `<button class="c-add" data-add="${esc(k)}" data-d="1">${esc(t('add'))}</button>`;
   const img = p.imagen_url ? `<img src="${esc(p.imagen_url)}" alt="" loading="lazy" onerror="this.parentNode.textContent='🍣'">` : '';
-  const media = esRoll(p) && p.precio_media != null ? `<div class="c-media">½ roll ${precio(p.precio_media)}</div>` : '';
+  const hh = enHappy(p);
+  const media = esRoll(p) && p.precio_media != null ? `<div class="c-media">${esc(t('halfRoll', {p: precio(mediaDe(p))}))}</div>` : '';
+  const precios = `<div class="c-prices">${hh ? `<span class="c-hh">${esc(t('hh_badge', {p: cfg.happy.pct}))}</span><div class="c-old">${precio(p.precio)}</div>` : ''}<div class="c-price">${precio(precioDe(p))}</div>${media}</div>`;
   return `<article class="card ${p.agotado ? 'agotado' : ''} ${q ? 'in-cart' : ''}" data-card="${p.id}" ${p.agotado ? 'aria-disabled="true"' : ''}>
     <div class="c-img">${img || '🍣'}</div>
     <div class="c-body">
-      <div class="c-name">${esc(p.nombre)}</div>
-      ${p.descripcion ? `<div class="c-desc">${esc(p.descripcion)}</div>` : ''}
-      ${tieneOpc(p) && !p.agotado ? `<div class="c-opc"><i class="bi bi-sliders"></i> Podés pedirlo ${esc(resumenOpc(p))}</div>` : ''}
-      <div class="c-foot">${ctrl}<div class="c-prices"><div class="c-price">${precio(p.precio)}</div>${media}</div></div>
+      <div class="c-name">${(p.etiquetas || []).includes('star') ? '⭐ ' : ''}${esc(nomP(p))}</div>
+      ${desP(p) ? `<div class="c-desc">${esc(desP(p))}</div>` : ''}
+      ${etiquetasHTML(p)}
+      ${tieneOpc(p) && !p.agotado ? `<div class="c-opc"><i class="bi bi-sliders"></i> ${esc(t('can'))} ${esc(resumenOpc(p))}</div>` : ''}
+      <div class="c-foot">${ctrl}${precios}</div>
     </div>
-    <span class="ribbon">AGOTADO</span>
+    <span class="ribbon">${esc(t('ribbon'))}</span>
   </article>`;
+}
+const normal = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function pasaFiltros(p){
+  for (const f of filtros) if (!(p.etiquetas || []).includes(f)) return false;
+  if (!busqueda.trim()) return true;
+  const q = normal(busqueda.trim());
+  return [p.nombre, p.descripcion, nomP(p), desP(p), ...(p.etiquetas || []).map(nomEtq)].some(x => normal(x).includes(q));
 }
 const idSub = (c, sub) => 'sub-' + c.id + '-' + sub.normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase();
 function grupo(c, ps){
   ps = [...ps].sort((a, b) => (a.orden - b.orden) || (a.id - b.id));
   const subs = [...new Set(ps.map(p => p.subcategoria || ''))];
   const conSubs = subs.some(Boolean);
-  let h = `<div class="sec-title">${esc(c.nombre)}${c.descripcion ? ` <span style="color:var(--text2);text-transform:none;font-weight:400">· ${esc(c.descripcion)}</span>` : ''}</div>`;
-  if (ps.some(esRoll)) h += `<div class="aviso"><i class="bi bi-info-circle-fill"></i><div><b>Rolls de 10 piezas.</b> Pedís mínimo 1 roll entero y después sumás de a <b>½ roll (5 piezas)</b>. Las mitades se pueden combinar entre rolls distintos.</div></div>`;
-  if (ps.some(p => tieneOpc(p) && !p.agotado)) h += `<div class="aviso"><i class="bi bi-sliders"></i><div>Los platos marcados se pueden pedir <b>sin TACC</b> o <b>sin algún ingrediente</b>: tocá el plato y marcá lo que quieras.</div></div>`;
+  let h = `<div class="sec-title">${esc(nomC(c))}${desC(c) ? ` <span style="color:var(--text2);text-transform:none;font-weight:400">· ${esc(desC(c))}</span>` : ''}</div>`;
+  if (ps.some(esRoll)) h += `<div class="aviso"><i class="bi bi-info-circle-fill"></i><div>${t('rollsNote')}</div></div>`;
+  if (ps.some(p => tieneOpc(p) && !p.agotado)) h += `<div class="aviso"><i class="bi bi-sliders"></i><div>${t('optsNote')}</div></div>`;
   if (!conSubs) return h + `<div class="grid">${ps.map(tarjeta).join('')}</div>`;
-  if (subs.length > 1) h += `<div class="subnav">${subs.filter(Boolean).map(sb => `<button data-ir="${idSub(c, sb)}">${esc(sb)}</button>`).join('')}</div>`;
+  if (subs.length > 1) h += `<div class="subnav">${subs.filter(Boolean).map(sb => `<button data-ir="${idSub(c, sb)}">${esc(nomSub(sb))}</button>`).join('')}</div>`;
   return h + subs.map(sb => {
     const pss = ps.filter(p => (p.subcategoria || '') === sb);
-    const precios = [...new Set(pss.map(p => p.precio))], medias = [...new Set(pss.map(p => p.precio_media))];
+    const precios = [...new Set(pss.map(precioDe))], medias = [...new Set(pss.map(mediaDe))];
     const pr = precios.length === 1 ? `${precio(precios[0])}${medias.length === 1 && medias[0] != null ? ' · ½ ' + precio(medias[0]) : ''}` : '';
-    return `${sb ? `<div class="sub-title" id="${idSub(c, sb)}">${esc(sb)} ${pr ? `<span>${pr}</span>` : ''}</div>` : '<div style="height:10px"></div>'}<div class="grid">${pss.map(tarjeta).join('')}</div>`;
+    return `${sb ? `<div class="sub-title" id="${idSub(c, sb)}">${esc(nomSub(sb))} ${pr ? `<span>${pr}</span>` : ''}</div>` : '<div style="height:10px"></div>'}<div class="grid">${pss.map(tarjeta).join('')}</div>`;
   }).join('');
 }
 function pintar(){
-  $('#cats').innerHTML = `<button class="cat ${catActiva==='all'?'active':''}" data-cat="all">Todas las categorías</button>` +
-    cats.map(c => `<button class="cat ${String(catActiva)===String(c.id)?'active':''}" data-cat="${c.id}">${esc(c.nombre)}</button>`).join('');
-  const grupos = cats.filter(c => catActiva === 'all' || c.id === +catActiva)
-    .map(c => ({c, ps: prods.filter(p => p.id_categoria === c.id)})).filter(g => g.ps.length);
-  $('#menu').innerHTML = grupos.length ? grupos.map(g => grupo(g.c, g.ps)).join('') : `<p class="empty">Sin productos en esta categoría.</p>`;
+  $('#cats').innerHTML = `<button class="cat ${catActiva==='all'?'active':''}" data-cat="all">${esc(t('all'))}</button>` +
+    cats.map(c => `<button class="cat ${String(catActiva)===String(c.id)?'active':''}" data-cat="${c.id}">${esc(nomC(c))}</button>`).join('');
+  const buscando = busqueda.trim() || filtros.size;
+  const grupos = cats.filter(c => buscando || catActiva === 'all' || c.id === +catActiva)
+    .map(c => ({c, ps: prods.filter(p => p.id_categoria === c.id && pasaFiltros(p))})).filter(g => g.ps.length);
+  $('#menu').innerHTML = grupos.length ? grupos.map(g => grupo(g.c, g.ps)).join('')
+    : `<p class="empty">${esc(t('nores'))}${buscando ? `<br><br><button class="c-add" id="limpiar">${esc(t('clear'))}</button>` : ''}</p>`;
   const ls = lineas(), n = ls.length;
-  $('#fab').classList.toggle('show', n > 0); $('#fabN').textContent = n; $('#fabT').textContent = n ? '· ' + pesos(totalCarrito()) : '';
-  // Con el pedido abierto, solo se redibuja si cambió algo que lo afecta (para no cortar lo que se escribe).
-  const firma = ls.map(l => l.key + ':' + l.cantidad + ':' + l.p.agotado + ':' + l.p.precio + ':' + l.p.precio_media).join('|');
+  $('#fab').classList.toggle('show', n > 0); $('#fabN').textContent = n; $('#fabT').textContent = n ? '· ' + pesos(subtotalCarrito()) : '';
+  const firma = lang + ls.map(l => l.key + ':' + l.cantidad + ':' + l.p.agotado + ':' + precioDe(l.p) + ':' + mediaDe(l.p)).join('|') + ':' + cfg.envio.costo + ':' + cfg.envio.minimo;
   if ($('#sheet').classList.contains('show') && !enviado && firma !== ultimaFirma) pintarPedido();
   ultimaFirma = firma;
 }
 let ultimaFirma = '';
 
 function sumar(key, d){
-  const l0 = cart[key] || {pid: +String(key).split('|')[0], cantidad: 0, nota: '', opciones: []};
+  const l0 = cart[key] || {pid: key === 'menu' ? 'menu' : +String(key).split('|')[0], cantidad: 0, nota: '', opciones: []};
   const p = byId(l0.pid); if (!p) return;
-  if (p.agotado && d > 0) { toast(`${p.nombre} está agotado`); return; }
+  if (p.agotado && d > 0) { toast(t('soldOut', {x: nomP(p)})); return; }
   const l = {...l0};
   l.cantidad = Math.max(0, Math.min(20, Math.round((l.cantidad + d) * 2) / 2));
   if (esRoll(p) && d < 0 && l.cantidad > 0 && l.cantidad < 1 && rollsEnCarrito() - l0.cantidad + l.cantidad < 1) l.cantidad = 0;
   if (l.cantidad) cart[key] = l; else delete cart[key];
   guardar(); pintar();
-  if (d > 0 && !l0.cantidad) toast(esRoll(p) ? `Agregaste ${fmtCant(l.cantidad)} roll ${p.nombre}` : `Agregaste ${p.nombre}`);
+  if (d > 0 && !l0.cantidad) toast(t('added', {x: (esRoll(p) ? fmtCant(l.cantidad) + ' roll ' : '') + nomP(p)}));
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#dlgBg')) return;
+  const lg = e.target.closest('[data-lang]'); if (lg) { lang = lg.dataset.lang; try { localStorage.setItem('riko_lang', lang); } catch(_) {} pintarFijos(); pintar(); return; }
+  const f = e.target.closest('[data-filtro]'); if (f) { const k = f.dataset.filtro; filtros.has(k) ? filtros.delete(k) : filtros.add(k); pintarFijos(); pintar(); return; }
+  if (e.target.closest('#limpiar')) { filtros.clear(); busqueda = ''; catActiva = 'all'; pintarFijos(); pintar(); return; }
   const c = e.target.closest('[data-cat]'); if (c) { catActiva = c.dataset.cat; pintar(); return; }
   const ir = e.target.closest('[data-ir]'); if (ir) { const el = document.getElementById(ir.dataset.ir); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); return; }
   const a = e.target.closest('[data-add]'); if (a) { sumar(a.dataset.add, +a.dataset.d); return; }
   const pl = e.target.closest('[data-plato]'); if (pl) { abrirPlato(+pl.dataset.plato); return; }
   const card = e.target.closest('[data-card]');
-  // Tocar la tarjeta: los platos con opciones abren su ventana; el resto suma uno (igual que la carta actual).
   if (card && !e.target.closest('.qty')) {
     const p = byId(+card.dataset.card); if (!p || p.agotado) return;
     if (tieneOpc(p)) abrirPlato(p.id);
     else { const k = claveDe(p.id, []); sumar(k, esRoll(p) && cart[k] ? 0.5 : 1); }
   }
 });
+let tq = null;
+$('#q').addEventListener('input', () => { busqueda = $('#q').value; $('#qX').hidden = !busqueda; clearTimeout(tq); tq = setTimeout(pintar, 150); });
+$('#qX').onclick = () => { busqueda = ''; $('#q').value = ''; $('#qX').hidden = true; pintar(); $('#q').focus(); };
 
-/* ---------- Ventana del plato (opciones bien visibles) ---------- */
-let dlg = null; // {p, cant, opciones:Set}
+/* ===== Ventana del plato (opciones bien visibles) ===== */
+let dlg = null;
 function abrirPlato(pid){
   const p = byId(pid); if (!p || p.agotado) return;
   dlg = {p, cant: 1, opciones: new Set()};
@@ -346,82 +550,97 @@ function abrirPlato(pid){
 function cerrarPlato(){ dlg = null; $('#dlgBg').classList.remove('show'); }
 function pintarPlato(){
   const {p, cant} = dlg;
-  const elegidas = [...dlg.opciones];
+  const elegidas = p.opciones.flatMap(g => g.items || []).filter(o => dlg.opciones.has(o)).map(o => opcTrad(p, o));
   $('#dlg').innerHTML = `
     <div class="dlg-b">
-      <div class="dlg-img" style="${p.imagen_url ? `background-image:url('${esc(p.imagen_url)}')` : ''}"><button class="x" id="dlgX" aria-label="Cerrar">&times;</button></div>
+      <div class="dlg-img" style="${p.imagen_url ? `background-image:url('${esc(p.imagen_url)}')` : ''}"><button class="x" id="dlgX" aria-label="${esc(t('close'))}">&times;</button></div>
       <div class="dlg-in">
-        <h2 id="dlgTitle">${esc(p.nombre)}</h2>
-        ${p.descripcion ? `<p class="d">${esc(p.descripcion)}</p>` : ''}
-        <div class="pr">${pesos(p.precio)}</div>
+        <h2 id="dlgTitle">${esc(nomP(p))}</h2>
+        ${desP(p) ? `<p class="d">${esc(desP(p))}</p>` : ''}
+        ${etiquetasHTML(p)}
+        <div class="pr">${enHappy(p) ? `<span class="c-hh">${esc(t('hh_badge', {p: cfg.happy.pct}))}</span> <s style="font-size:15px;color:var(--text2)">${pesos(p.precio)}</s> ` : ''}${pesos(precioDe(p))}</div>
       </div>
       <div class="opc-box">
-        <div class="opc-head"><i class="bi bi-sliders"></i> Personalizá tu plato (opcional)</div>
-        <div class="opc-help">Marcá lo que quieras cambiar. <b>Si no marcás nada, el plato va como está en la carta.</b> Lo que marques le llega al local junto con tu pedido.</div>
-        ${p.opciones.map((g, gi) => `<div class="opc-grupo"><h4>${esc(g.titulo)}</h4>
-          ${(g.items || []).map((it, ii) => `<label class="opc ${dlg.opciones.has(it) ? 'on' : ''}"><input type="checkbox" data-opc="${esc(it)}" ${dlg.opciones.has(it) ? 'checked' : ''}><span class="box" aria-hidden="true"><b>✓</b></span>${esc(it.charAt(0).toUpperCase() + it.slice(1))}</label>`).join('')}
+        <div class="opc-head"><i class="bi bi-sliders"></i> ${esc(t('personal'))}</div>
+        <div class="opc-help">${t('personalHelp')}</div>
+        ${p.opciones.map((g, gi) => `<div class="opc-grupo"><h4>${esc(tituloOpc(p, gi))}</h4>
+          ${(g.items || []).map((it, ii) => { const tx = itemOpc(p, gi, ii); return `<label class="opc ${dlg.opciones.has(it) ? 'on' : ''}"><input type="checkbox" data-opc="${esc(it)}" ${dlg.opciones.has(it) ? 'checked' : ''}><span class="box" aria-hidden="true"><b>✓</b></span>${esc(tx.charAt(0).toUpperCase() + tx.slice(1))}</label>`; }).join('')}
         </div>`).join('')}
       </div>
-      <div class="elegido">${elegidas.length ? `Vas a pedir: <b>${esc(p.nombre)} — ${esc(elegidas.join(', '))}</b>` : 'Sin cambios: va como está en la carta.'}</div>
+      <div class="elegido">${elegidas.length ? `${esc(t('willOrder'))} <b>${esc(nomP(p))} — ${esc(elegidas.join(', '))}</b>` : esc(t('noChanges'))}</div>
     </div>
     <div class="dlg-f">
-      <div class="qty"><button id="dlgMenos" aria-label="Quitar uno">−</button><span>${cant}</span><button id="dlgMas" aria-label="Sumar uno">+</button></div>
-      <button class="dlg-add" id="dlgAdd">Agregar · ${pesos(p.precio * cant)}</button>
-      <button class="dlg-out" id="dlgOut">Salir</button>
+      <div class="qty"><button id="dlgMenos" aria-label="−1">−</button><span>${cant}</span><button id="dlgMas" aria-label="+1">+</button></div>
+      <button class="dlg-add" id="dlgAdd">${esc(t('addPrice', {p: pesos(precioDe(p) * cant)}))}</button>
+      <button class="dlg-out" id="dlgOut">${esc(t('exit'))}</button>
     </div>`;
   $$('#dlg [data-opc]').forEach(i => i.onchange = () => { i.checked ? dlg.opciones.add(i.dataset.opc) : dlg.opciones.delete(i.dataset.opc); pintarPlato(); const f = $(`#dlg [data-opc="${CSS.escape(i.dataset.opc)}"]`); if (f) f.focus({preventScroll:true}); });
   $('#dlgMenos').onclick = () => { dlg.cant = Math.max(1, dlg.cant - 1); pintarPlato(); };
   $('#dlgMas').onclick = () => { dlg.cant = Math.min(20, dlg.cant + 1); pintarPlato(); };
   $('#dlgX').onclick = cerrarPlato; $('#dlgOut').onclick = cerrarPlato;
   $('#dlgAdd').onclick = () => {
-    const ops = p.opciones.flatMap(g => g.items || []).filter(o => dlg.opciones.has(o)); // en el orden de la carta
+    const ops = p.opciones.flatMap(g => g.items || []).filter(o => dlg.opciones.has(o)); // se guardan en español, en el orden de la carta
     const k = claveDe(p.id, ops);
     const prev = cart[k];
     cart[k] = {pid: p.id, cantidad: Math.min(20, (prev ? prev.cantidad : 0) + dlg.cant), nota: prev ? prev.nota : '', opciones: ops};
     guardar(); cerrarPlato(); pintar();
-    toast(`Agregaste ${p.nombre}${ops.length ? ' (' + ops.join(', ') + ')' : ''}`);
+    toast(t('added', {x: nomP(p) + (ops.length ? ' (' + ops.map(o => opcTrad(p, o)).join(', ') + ')' : '')}));
   };
 }
 $('#dlgBg').addEventListener('click', e => { if (e.target.id === 'dlgBg') cerrarPlato(); });
 
-/* ---------- Mi pedido ---------- */
+/* ===== Mi pedido ===== */
 let enviado = null;
 function abrir(){ enviado = null; ultimaFirma = ''; pintarPedido(); $('#sheet').classList.add('show'); $('#sheetBg').classList.add('show'); }
 function cerrar(){ $('#sheet').classList.remove('show'); $('#sheetBg').classList.remove('show'); if (enviado) { enviado = null; pintar(); } }
 $('#fab').onclick = abrir; $('#sheetX').onclick = cerrar; $('#sheetBg').onclick = cerrar;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (dlg) cerrarPlato(); else cerrar(); } });
 
+function resumenTotales(){
+  const sub = subtotalCarrito(), env = costoEnvio();
+  return `${env ? `<div class="sum"><span>${esc(t('subtotal'))}</span><span>${pesos(sub)}</span></div><div class="sum"><span>${esc(t('shipping'))}</span><span>${pesos(env)}</span></div>` : ''}
+    <div class="total"><span>${esc(t('total'))}</span><b>${pesos(sub + env)}</b></div>
+    ${faltaMinimo() ? `<div class="warn-box">${esc(t('belowMin', {m: pesos(cfg.envio.minimo), f: pesos(cfg.envio.minimo - sub)}))}</div>` : ''}`;
+}
+function actualizarEnvio(){
+  $('#totales').innerHTML = resumenTotales();
+  $('#send').disabled = lineas().some(l => l.p.agotado) || rollsIncompletos() || faltaMinimo();
+}
 function pintarPedido(){
   const ls = lineas();
-  $('#sheetTitle').innerHTML = '<i class="bi bi-cart3"></i> Mi pedido';
-  if (!ls.length) { $('#sheetB').innerHTML = '<p class="empty">No hay productos en tu pedido.</p>'; $('#sheetF').innerHTML = ''; return; }
-  const hayAgotados = ls.some(l => l.p.agotado), faltaRoll = rollsIncompletos();
+  $('#sheetTitle').innerHTML = `<i class="bi bi-cart3"></i> ${esc(t('cart'))}`;
+  $('#sheetX').setAttribute('aria-label', t('close'));
+  if (!ls.length) { $('#sheetB').innerHTML = `<p class="empty">${esc(t('empty'))}</p>`; $('#sheetF').innerHTML = ''; return; }
+  const faltaRoll = rollsIncompletos();
+  const h = cfg.horario || {};
   $('#sheetB').innerHTML = `
     <div>${ls.map(l => { const paso = esRoll(l.p) ? 0.5 : 1; return `
       <div class="line ${l.p.agotado ? 'bad' : ''}">
         <div class="line-top">
-          <span class="nm">${esc(l.p.nombre)}${piezas(l)}</span>
-          <div class="qty"><button data-add="${esc(l.key)}" data-d="${-paso}" aria-label="Quitar">−</button><span class="${paso < 1 ? 'half' : ''}">${fmtCant(l.cantidad)}</span><button data-add="${esc(l.key)}" data-d="${paso}" aria-label="Sumar" ${l.p.agotado ? 'disabled' : ''}>+</button></div>
+          <span class="nm">${esc(nomP(l.p))}${esRoll(l.p) ? ` <span class="piezas">${esc(t('pieces', {n: l.cantidad * 10}))}</span>` : ''}</span>
+          <div class="qty"><button data-add="${esc(l.key)}" data-d="${-paso}" aria-label="−">−</button><span class="${paso < 1 ? 'half' : ''}">${fmtCant(l.cantidad)}</span><button data-add="${esc(l.key)}" data-d="${paso}" aria-label="+" ${l.p.agotado ? 'disabled' : ''}>+</button></div>
           <span class="st">${pesos(subLinea(l))}</span>
         </div>
-        ${l.opciones.length ? `<div class="chips">${l.opciones.map(o => `<span class="chip">${esc(o)}</span>`).join('')}</div>` : ''}
-        ${l.p.agotado ? `<div class="warn">Se agotó recién. Sacalo del pedido para poder enviarlo.</div>` : `<input class="nota" data-nota="${esc(l.key)}" maxlength="120" placeholder="Aclaración para este producto (ej: sin palta)" value="${esc(l.nota)}">`}
+        ${l.p.menu ? `<div class="piezas" style="margin-top:4px">${esc(l.p.descripcion)}</div>` : ''}
+        ${l.opciones.length ? `<div class="chips">${l.opciones.map(o => `<span class="chip">${esc(opcTrad(l.p, o))}</span>`).join('')}</div>` : ''}
+        ${l.p.agotado ? `<div class="warn">${esc(t('soldNow'))}</div>` : `<input class="nota" data-nota="${esc(l.key)}" maxlength="120" placeholder="${esc(t('note'))}" value="${esc(l.nota)}">`}
       </div>`; }).join('')}
     </div>
-    ${faltaRoll ? `<div class="warn-box"><b>Falta medio roll.</b> Los rolls se piden de a 1 roll entero como mínimo (podés combinar dos mitades distintas). Sumá ½ roll para poder enviar el pedido.</div>` : ''}
-    <div class="total"><span>Total del pedido:</span><b>${pesos(totalCarrito())}</b></div>
+    ${faltaRoll ? `<div class="warn-box">${t('missingRoll')}</div>` : ''}
+    ${h.abre && h.cierra && !U.abiertoAhora(cfg) ? `<div class="cerrado-box">${esc(t('closedCart', {h: h.abre}))}</div>` : ''}
+    <div id="totales">${resumenTotales()}</div>
     <div class="form">
-      <h3>Tus datos</h3>
-      <div class="field" id="fNom"><label>Nombre y apellido *</label><input id="iNom" autocomplete="name" value="${esc(datos.nombre)}" maxlength="60"><div class="err">Poné tu nombre.</div></div>
-      <div class="field" id="fTel"><label>Tu WhatsApp * (con característica, ej: 2944 123456)</label><input id="iTel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(datos.telefono)}" maxlength="20"><div class="err">Poné un teléfono válido para que el local te confirme.</div></div>
-      <h3>¿Cómo lo recibís?</h3>
-      <div class="seg"><button type="button" data-tipo="delivery" class="${datos.tipo==='delivery'?'active':''}"><i class="bi bi-scooter"></i> Delivery</button><button type="button" data-tipo="retiro" class="${datos.tipo==='retiro'?'active':''}"><i class="bi bi-shop"></i> Retiro en el local</button></div>
-      <div class="field" id="fDir" style="margin-top:10px;${datos.tipo==='delivery'?'':'display:none'}"><label>Dirección completa *</label><input id="iDir" autocomplete="street-address" value="${esc(datos.direccion)}" maxlength="120" placeholder="Calle, número, piso, barrio"><div class="err">Poné la dirección para el delivery.</div></div>
-      <h3>¿Cómo pagás?</h3>
-      <div class="seg seg3"><button type="button" data-medio="efectivo" class="${datos.medio==='efectivo'?'active':''}"><i class="bi bi-cash-coin"></i> Efectivo</button><button type="button" data-medio="transferencia" class="${datos.medio==='transferencia'?'active':''}"><i class="bi bi-bank"></i> Transferencia</button><button type="button" data-medio="mercadopago" class="${datos.medio==='mercadopago'?'active':''}"><i class="bi bi-wallet2"></i> Mercado Pago</button></div>
-      <div class="field" style="margin-top:10px"><label>Aclaraciones del pedido</label><textarea id="iAcl" maxlength="300" placeholder="Ej: tocar timbre 2B, pago en efectivo, llevar cambio">${esc(datos.aclaraciones)}</textarea></div>
+      <h3>${esc(t('data'))}</h3>
+      <div class="field" id="fNom"><label for="iNom">${esc(t('name'))}</label><input id="iNom" autocomplete="name" value="${esc(datos.nombre)}" maxlength="60"><div class="err">${esc(t('nameErr'))}</div></div>
+      <div class="field" id="fTel"><label for="iTel">${esc(t('phone'))}</label><input id="iTel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(datos.telefono)}" maxlength="20"><div class="err">${esc(t('phoneErr'))}</div></div>
+      <h3>${esc(t('how'))}</h3>
+      <div class="seg"><button type="button" data-tipo="delivery" class="${datos.tipo==='delivery'?'active':''}"><i class="bi bi-scooter"></i> ${esc(t('delivery'))}</button><button type="button" data-tipo="retiro" class="${datos.tipo==='retiro'?'active':''}"><i class="bi bi-shop"></i> ${esc(t('pickup'))}</button></div>
+      <div class="field" id="fDir" style="margin-top:10px;${datos.tipo==='delivery'?'':'display:none'}"><label for="iDir">${esc(t('addr'))}</label><input id="iDir" autocomplete="street-address" value="${esc(datos.direccion)}" maxlength="120" placeholder="${esc(t('addrPh'))}"><div class="err">${esc(t('addrErr'))}</div></div>
+      <h3>${esc(t('pay'))}</h3>
+      <div class="seg seg3"><button type="button" data-medio="efectivo" class="${datos.medio==='efectivo'?'active':''}"><i class="bi bi-cash-coin"></i> ${esc(t('cash'))}</button><button type="button" data-medio="transferencia" class="${datos.medio==='transferencia'?'active':''}"><i class="bi bi-bank"></i> ${esc(t('transfer'))}</button><button type="button" data-medio="mercadopago" class="${datos.medio==='mercadopago'?'active':''}"><i class="bi bi-wallet2"></i> ${esc(t('mp'))}</button></div>
+      <div class="field" style="margin-top:10px"><label for="iAcl">${esc(t('notes'))}</label><textarea id="iAcl" maxlength="300" placeholder="${esc(t('notesPh'))}">${esc(datos.aclaraciones)}</textarea></div>
     </div>`;
-  $('#sheetF').innerHTML = `<p class="msg-err" id="msgErr"></p><button class="send" id="send" ${hayAgotados || faltaRoll ? 'disabled' : ''}><i class="bi bi-whatsapp"></i>Enviar pedido por WhatsApp</button>`;
+  $('#sheetF').innerHTML = `<p class="msg-err" id="msgErr"></p><button class="send" id="send"><i class="bi bi-whatsapp"></i>${esc(t('send'))}</button>`;
   const bind = (sel, k) => { const el = $(sel); if (el) el.oninput = () => { datos[k] = el.value; guardar(); el.closest('.field').classList.remove('bad'); }; };
   bind('#iNom','nombre'); bind('#iTel','telefono'); bind('#iDir','direccion'); bind('#iAcl','aclaraciones');
   $$('[data-nota]').forEach(el => el.oninput = () => { const l = cart[el.dataset.nota]; if (l) { l.nota = el.value; guardar(); } });
@@ -429,27 +648,33 @@ function pintarPedido(){
     datos.tipo = b.dataset.tipo; guardar();
     $$('[data-tipo]').forEach(x => x.classList.toggle('active', x === b));
     $('#fDir').style.display = datos.tipo === 'delivery' ? '' : 'none';
+    actualizarEnvio();
   });
   $$('[data-medio]').forEach(b => b.onclick = () => {
     datos.medio = b.dataset.medio; guardar();
     $$('[data-medio]').forEach(x => x.classList.toggle('active', x === b));
   });
   $('#send').onclick = enviar;
+  actualizarEnvio();
 }
 
+// Mensaje para el local: siempre en español, aunque el cliente use la carta en otro idioma.
 function mensajeLocal(ped){
   const L = CFG.LOCAL;
   const lin = ped.items.map(i => {
-    const roll = i.cantidad % 1 || prods.some(p => p.nombre === i.nombre && p.permite_media);
-    return `• ${fmtCant(i.cantidad)} x ${i.nombre}${roll ? ` (${i.cantidad * 10} piezas)` : ''} — ${pesos(i.subtotal ?? i.precio * i.cantidad)}` +
+    const roll = !i.menu_dia && (i.cantidad % 1 || prods.some(p => p.nombre === i.nombre && p.permite_media));
+    return `• ${fmtCant(i.cantidad)} x ${i.nombre}${roll ? ` (${i.cantidad * 10} piezas)` : ''} — ${pesos(i.subtotal ?? i.precio * i.cantidad)}${i.happy ? ' (happy hour)' : ''}` +
       (i.opciones ? `\n   ✅ *${String(i.opciones).toUpperCase()}*` : '') + (i.nota ? `\n   ↳ ${i.nota}` : '');
   }).join('\n');
+  const env = Number(ped.costo_envio || 0);
   return `🍣 *NUEVO PEDIDO #${ped.numero}* — ${L}\n\n` +
     `*Nombre:* ${datos.nombre.trim()}\n*Teléfono:* ${datos.telefono.trim()}\n` +
     `*Entrega:* ${datos.tipo === 'delivery' ? 'Delivery a ' + datos.direccion.trim() : 'Retiro en el local'}\n` +
-    `*Pago:* ${(RIKO_LISTAS.MEDIOS_PAGO[ped.medio_pago || datos.medio]) || 'Efectivo'}\n\n` +
-    `*PRODUCTOS*\n${lin}\n` +
+    `*Pago:* ${(RIKO_LISTAS.MEDIOS_PAGO[ped.medio_pago || datos.medio]) || 'Efectivo'}\n` +
+    (lang !== 'es' ? `*Idioma del cliente:* ${NOMBRE_IDIOMA[lang]} (respondele en ${NOMBRE_IDIOMA[lang].toLowerCase()})\n` : '') +
+    `\n*PRODUCTOS*\n${lin}\n` +
     (datos.aclaraciones.trim() ? `\n*Aclaraciones:* ${datos.aclaraciones.trim()}\n` : '') +
+    (env ? `\nSubtotal: ${pesos(ped.total - env)}\nEnvío: ${pesos(env)}` : '') +
     `\n*TOTAL: ${pesos(ped.total)}*\n\nQuedo a la espera de la confirmación y la demora. ¡Gracias!`;
 }
 
@@ -459,53 +684,58 @@ async function enviar(){
   $('#fTel').classList.toggle('bad', tel.length < 8);
   $('#fDir').classList.toggle('bad', datos.tipo === 'delivery' && !dir);
   if (!nom || tel.length < 8 || (datos.tipo === 'delivery' && !dir)) { const b = document.querySelector('.field.bad input'); if (b) b.focus(); return; }
-  if (rollsIncompletos()) return;
+  if (rollsIncompletos() || faltaMinimo()) return;
 
   // Se abre la pestaña de WhatsApp en este mismo toque para que el navegador no la bloquee.
   let win = null;
   try { win = window.open('about:blank', '_blank'); } catch(e) {}
-  $('#send').disabled = true; $('#send').innerHTML = '<i class="bi bi-hourglass-split"></i> Enviando…';
+  $('#send').disabled = true; $('#send').innerHTML = `<i class="bi bi-hourglass-split"></i> ${esc(t('sending'))}`;
   $('#msgErr').style.display = 'none';
   try {
     const ped = await api.pedidos.create({
       cliente: {nombre: nom, telefono: tel, direccion: datos.tipo === 'delivery' ? dir : ''},
-      tipo_entrega: datos.tipo, aclaraciones: datos.aclaraciones, medio_pago: datos.medio || 'efectivo',
-      items: lineas().map(l => ({producto_id: l.pid, nombre: l.p.nombre, precio: l.p.precio, cantidad: l.cantidad, nota: (l.nota || '').trim(), opciones: l.opciones}))
+      tipo_entrega: datos.tipo, aclaraciones: datos.aclaraciones, medio_pago: datos.medio || 'efectivo', idioma: lang,
+      items: lineas().map(l => l.p.menu ? {menu_dia: true, cantidad: l.cantidad, nota: (l.nota || '').trim()}
+        : {producto_id: l.pid, nombre: l.p.nombre, precio: l.p.precio, cantidad: l.cantidad, nota: (l.nota || '').trim(), opciones: l.opciones})
     });
     const link = `https://wa.me/${CFG.WHATSAPP_PEDIDOS}?text=${encodeURIComponent(mensajeLocal(ped))}`;
     if (win && !win.closed) win.location.href = link;
     enviado = ped; cart = {}; datos.aclaraciones = ''; guardar();
-    $('#sheetTitle').innerHTML = '<i class="bi bi-check-circle"></i> Pedido enviado';
+    $('#sheetTitle').innerHTML = `<i class="bi bi-check-circle"></i> ${esc(t('sent'))}`;
     $('#sheetB').innerHTML = `<div class="done">
       <i class="bi bi-check-circle-fill big"></i>
-      <div>Tu pedido es el</div><div class="num">#${ped.numero}</div>
-      <p>Total <b style="color:var(--primary)">${pesos(ped.total)}</b>. El local lo va a confirmar por WhatsApp y te va a decir la demora.</p>
-      <p style="color:var(--text2);font-size:13px">Si WhatsApp no se abrió solo, tocá el botón para mandar el resumen.</p>
-      <a class="send" href="${esc(link)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>Abrir WhatsApp</a>
+      <div>${esc(t('yourOrder'))}</div><div class="num">#${ped.numero}</div>
+      <p>${t('sentTxt', {t: esc(pesos(ped.total))})}</p>
+      <p style="color:var(--text2);font-size:13px">${esc(t('waHint'))}</p>
+      <a class="send" href="${esc(link)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>${esc(t('openWa'))}</a>
     </div>`;
-    $('#sheetF').innerHTML = `<button class="send" style="background:var(--card2);color:var(--text)" id="otra">Hacer otro pedido</button>`;
+    $('#sheetF').innerHTML = `<button class="send" style="background:var(--card2);color:var(--text)" id="otra">${esc(t('another'))}</button>`;
     $('#otra').onclick = cerrar;
     pintar();
   } catch(e) {
     if (win) try { win.close(); } catch(_) {}
     console.error(e);
     const msg = String(e.message || e);
-    if (/AGOTADO/i.test(msg)) { await cargar().catch(()=>{}); $('#msgErr').textContent = 'Un producto se agotó recién. Lo marcamos en rojo: sacalo y volvé a enviar.'; }
-    else if (/ROLLS/i.test(msg)) $('#msgErr').textContent = 'Los rolls se piden de a 1 roll entero como mínimo. Sumá ½ roll y volvé a enviar.';
-    else if (/MEDIA|Opción inválida/i.test(msg)) { await cargar().catch(()=>{}); $('#msgErr').textContent = 'El local cambió algo de la carta recién. Revisá tu pedido y volvé a enviar.'; }
-    else $('#msgErr').textContent = 'No se pudo enviar el pedido. Revisá tu conexión y probá de nuevo. (' + msg + ')';
+    if (/AGOTADO/i.test(msg)) { await cargar().catch(()=>{}); $('#msgErr').textContent = t('errSold'); }
+    else if (/ROLLS/i.test(msg)) $('#msgErr').textContent = t('errRolls');
+    else if (/MINIMO/i.test(msg)) { await cargar().catch(()=>{}); $('#msgErr').textContent = t('errMin', {m: pesos(cfg.envio.minimo)}); }
+    else if (/MEDIA|MENU|Opción inválida/i.test(msg)) { await cargar().catch(()=>{}); $('#msgErr').textContent = t('errChanged'); }
+    else $('#msgErr').textContent = t('errNet') + ' (' + msg + ')';
     $('#msgErr').style.display = 'block';
-    $('#send').disabled = false; $('#send').innerHTML = '<i class="bi bi-whatsapp"></i>Enviar pedido por WhatsApp';
+    if ($('#send')) { $('#send').disabled = false; $('#send').innerHTML = `<i class="bi bi-whatsapp"></i>${esc(t('send'))}`; }
   }
 }
 
-/* ---------- En vivo: si el local marca algo agotado o cambia la carta, se ve al instante ---------- */
-let t = null;
+/* ===== En vivo: si el local marca algo agotado o cambia la carta o los ajustes, se ve al instante ===== */
+let tm = null;
 api.subscribe(ev => {
   if (ev.tabla === 'pedidos') return;
-  clearTimeout(t); t = setTimeout(() => cargar().catch(console.error), 200);
+  clearTimeout(tm); tm = setTimeout(() => cargar().catch(console.error), 200);
 });
-cargar().catch(e => { console.error(e); $('#menu').innerHTML = `<p class="empty">No se pudo cargar la carta. Probá de nuevo en unos segundos.</p>`; });
+// El cartel de abierto/cerrado y el happy hour se actualizan solos cada minuto.
+setInterval(() => { pintarFijos(); pintar(); }, 60000);
+$('#menu').innerHTML = `<p class="empty">${esc(t('loading'))}</p>`;
+cargar().catch(e => { console.error(e); $('#menu').innerHTML = `<p class="empty">${esc(t('loadErr'))}</p>`; });
 }
 </script>
 </body>

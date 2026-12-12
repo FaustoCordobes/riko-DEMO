@@ -21,13 +21,15 @@ tienda.html          ← carta online para el cliente
 supabase/schema.sql  ← tablas, permisos, función crear_pedido, tiempo real, fotos y carta inicial
 supabase/contable.sql ← medio de pago en pedidos, tablas de gastos y gastos fijos (correr después de schema.sql)
 supabase/carta.sql    ← carta como la impresa: secciones de rolls, ½ roll, opciones por plato (sin TACC, quitar ingredientes) y woks nuevos
+supabase/carta2.sql   ← idiomas ES/EN/PT, etiquetas y alérgenos por plato, horario, envío y pedido mínimo, happy hour y menú del día
+supabase/traducciones.json ← textos de la carta en inglés y portugués (los usa carta2.sql)
 contable.html        ← apartado contable del jefe
 ```
 
 ## Puesta en marcha (una sola vez, unos 10 minutos)
 
 1. **Crear el proyecto en Supabase.** En supabase.com, entrá con la cuenta que vas a usar, tocá *New project*, ponele de nombre `riko-sushi`, elegí la región *South America (São Paulo)* y una contraseña de base (guardala).
-2. **Crear las tablas.** Andá a *SQL Editor* → *New query*, pegá todo `supabase/schema.sql` y tocá *Run*. Después hacé lo mismo con `supabase/contable.sql` y con `supabase/carta.sql`. Tiene que decir *Success*. Se puede correr de nuevo sin duplicar nada.
+2. **Crear las tablas.** Andá a *SQL Editor* → *New query*, pegá todo `supabase/schema.sql` y tocá *Run*. Después hacé lo mismo con `supabase/contable.sql` con `supabase/carta.sql` y con `supabase/carta2.sql`. Tiene que decir *Success*. Se puede correr de nuevo sin duplicar nada.
 3. **Versión de prueba (sin login):** corré también `supabase/modo_demo.sql` y dejá `PANEL_SIN_LOGIN: true` en `config.js`. El panel entra directo.
    **Producción (con login):** corré `supabase/modo_produccion.sql`, poné `PANEL_SIN_LOGIN: false` y creá el usuario en *Authentication* → *Users* → *Add user* (marcando *Auto Confirm User*).
 4. **Copiar las claves.** Andá a *Project Settings* → *API* (o *Data API*). Copiá la **Project URL** y la clave **publishable** (o *anon public*). Pegalas en `config.js`, en `SUPABASE_URL` y `SUPABASE_KEY`. Esa clave es pública, puede ir en la página. **Nunca** pongas la clave *service_role* / *secret*.

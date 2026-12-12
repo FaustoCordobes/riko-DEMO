@@ -103,6 +103,41 @@ input,select,textarea{font-family:inherit;font-size:14px}
 .badge-s{display:inline-block;margin:3px 4px 0 0;border:1px solid var(--primary);color:var(--primary);border-radius:6px;padding:0 6px;font-size:11px;font-weight:600}
 .field label.chk{display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px;color:var(--text);margin:4px 0 8px;cursor:pointer}
 .field .chk input{width:20px;height:20px;flex:none;padding:0;accent-color:var(--primary)}
+.foto-box{display:flex;gap:12px;align-items:center;border:1px dashed var(--primary);border-radius:12px;padding:10px;background:var(--bg)}
+.foto-prev{width:110px;height:90px;flex:none;border-radius:10px;overflow:hidden;background:#1d1b19;display:flex;align-items:center;justify-content:center;font-size:30px}
+.foto-prev img{width:100%;height:100%;object-fit:cover}
+.foto-acts{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.foto-btn{cursor:pointer;font-size:14px;padding:10px 14px}
+details.mini{margin-top:8px}
+details.mini summary,details.trad summary{cursor:pointer;color:var(--primary);font-size:12.5px;font-weight:600}
+details.trad{border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px;background:var(--bg)}
+details.trad[open] summary{margin-bottom:10px}
+.trad-l{border-top:1px solid var(--border);padding-top:10px;margin-top:6px}
+.trad-l h4{margin:0 0 6px;font-size:12.5px;color:var(--text)}
+.etq-grid{display:flex;flex-wrap:wrap;gap:6px}
+.etq{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12.5px;cursor:pointer;background:var(--bg);text-transform:none;color:var(--text)}
+.etq input{width:16px!important;height:16px;accent-color:var(--primary);padding:0}
+.etq:has(input:checked){border-color:var(--primary);background:#4a3a28}
+.s-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.s-tags span{border:1px solid var(--border);border-radius:5px;padding:0 5px;font-size:10.5px}
+.s-alg{font-size:10.5px;color:var(--text2);margin-top:3px}
+.idioma{display:inline-block;margin-left:6px;background:#2d4a6b;color:#cfe3ff;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700}
+.items li.envio{color:var(--text2)}
+.cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.cfg{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--card2)}
+.cfg h3{margin:0 0 10px;font-size:14px;color:var(--primary);display:flex;align-items:center;gap:8px}
+.cfg .meta{margin-top:4px}
+.dias{display:flex;gap:4px;flex-wrap:wrap}
+.dias label{display:inline-flex;align-items:center;justify-content:center;min-width:42px;border:1px solid var(--border);border-radius:8px;padding:7px 6px;font-size:12px;cursor:pointer;text-transform:none;color:var(--text);background:var(--bg)}
+.dias input{display:none}
+.dias label:has(input:checked){background:var(--primary);border-color:var(--primary);color:#23211F;font-weight:700}
+.etq-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.etq-row input,.sec-row input{width:100%;background:var(--bg);border:0;border-bottom:1px solid var(--primary);color:var(--text);padding:7px;border-radius:6px 6px 0 0}
+.sec-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px;font-size:12.5px}
+.happy-list{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.happy-list span{border:1px solid var(--primary);color:#f3c58f;border-radius:6px;padding:1px 7px;font-size:12px}
+.cfg-save{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;padding:12px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+.hp-cat{font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 4px;text-transform:uppercase}
 .opc-ed{border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--bg)}
 .opc-ed .row2{display:flex;gap:6px;align-items:center}
 .opc-ed input{flex:1}
@@ -256,6 +291,7 @@ table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bo
     <button class="nav-btn active" data-view="pedidos"><i class="bi bi-display"></i>Pedidos<span class="badge" id="badgePend"></span></button>
     <button class="nav-btn" data-view="ventas"><i class="bi bi-receipt"></i>Ventas</button>
     <button class="nav-btn" data-view="menu"><i class="bi bi-pencil-square"></i>Menú</button>
+    <button class="nav-btn" data-view="carta"><i class="bi bi-sliders"></i>Carta</button>
     <button class="nav-btn" data-view="tienda"><i class="bi bi-shop"></i>Tienda</button>
     <button class="nav-btn" id="logoutBtn"><i class="bi bi-box-arrow-right"></i>Sesión</button>
   </nav>
@@ -290,9 +326,9 @@ table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bo
 
 <!-- Librería de Supabase, configuración, datos de prueba y capa de API -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=7"></script>
-<script src="js/seed.js?v=7"></script>
-<script src="js/api.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="js/seed.js?v=8"></script>
+<script src="js/api.js?v=8"></script>
 <script>
 /* ==========================================================
    PANEL — interfaz (usa solo window.api, nunca la base directo)
@@ -308,6 +344,8 @@ const { fmtCant, subtotalDe } = window.RIKO_UTIL;
 // Línea de comanda: cantidad (con ½), piezas si es roll, opciones bien marcadas y nota.
 const esRollItem = i => Number(i.cantidad) % 1 !== 0 || cache.prods.some(p => p.id === i.producto_id && p.permite_media);
 const itemLi = (i, alReves) => `<li><span>${alReves ? `${esc(i.nombre)} x (${fmtCant(i.cantidad)})` : `${fmtCant(i.cantidad)} × ${esc(i.nombre)}`}${esRollItem(i) ? ` <span class="pz">(${Number(i.cantidad) * 10} piezas)</span>` : ''}${i.opciones ? `<br><span class="opc">${esc(i.opciones)}</span>` : ''}${i.nota ? `<span class="nota">↳ ${esc(i.nota)}</span>` : ''}</span><span>${money(i.subtotal ?? i.precio * i.cantidad)}</span></li>`;
+const envioLi = p => p.costo_envio ? `<li class="envio"><span><i class="bi bi-scooter"></i> Envío</span><span>${money(p.costo_envio)}</span></li>` : '';
+const IDIOMA_UI = { en: 'Habla inglés', pt: 'Habla portugués' };
 const fechaHora = iso => iso ? new Date(iso).toLocaleString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false}) : '';
 const hace = iso => { const m = Math.round((Date.now() - new Date(iso))/60000); return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m/60)} h ${m%60} min`; };
 const ICONO = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:26px">🍣</div>`;
@@ -316,12 +354,12 @@ const formatTel = t => { const d = String(t||'').replace(/\D/g,''); if (d.length
 const telWa = t => { let d = String(t||'').replace(/\D/g,''); if (d.length === 10) d = '549' + d; return d; };
 
 const state = { view:'pedidos', filtroPedidos:'pendiente', filtroMenu:'', tiendaCat:'all', sonido:true, nuevos:new Set() };
-const cache = { cats:[], prods:[], peds:[] };
+const cache = { cats:[], prods:[], peds:[], cfg: RIKO_UTIL.completarConfig({}) };
 try { state.sonido = localStorage.getItem('riko_sonido') !== '0'; } catch(e) {}
 
 async function refresh(){
-  const [cats, prods, peds] = await Promise.all([api.categorias.list(), api.productos.list(), api.pedidos.list()]);
-  Object.assign(cache, {cats, prods, peds});
+  const [cats, prods, peds, cfg] = await Promise.all([api.categorias.list(), api.productos.list(), api.pedidos.list(), api.config.get()]);
+  Object.assign(cache, {cats, prods, peds, cfg});
 }
 async function safe(fn, okMsg){
   try { const r = await fn(); if (okMsg) toast(okMsg); await refresh(); render(); return r; }
@@ -374,7 +412,7 @@ api.onStatus(s => {
 });
 
 /* ---------- Navegación ---------- */
-const TITLES = {pedidos:'Pedidos', ventas:'Ventas', menu:'Editar menú', tienda:'Vista de la tienda'};
+const TITLES = {pedidos:'Pedidos', ventas:'Ventas', menu:'Editar menú', carta:'Ajustes de la carta', tienda:'Vista de la tienda'};
 $$('.nav-btn[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
 function go(view){
   state.view = view;
@@ -388,6 +426,7 @@ function render(){
   if (v === 'ventas')  renderVentas();
   if (v === 'menu')    renderMenu();
   if (v === 'tienda')  renderTienda();
+  if (v === 'carta')   renderAjustes();
   updateBadge();
 }
 function updateBadge(){
@@ -449,14 +488,14 @@ function orderCard(p){
     </div>
     <div class="order-b">
       <div class="cli">
-        <div><i class="bi bi-person"></i> <b>${esc(p.cliente.nombre)}</b></div>
+        <div><i class="bi bi-person"></i> <b>${esc(p.cliente.nombre)}</b>${IDIOMA_UI[p.idioma] ? `<span class="idioma" title="Usó la carta en otro idioma: respondele en ese idioma">${IDIOMA_UI[p.idioma]}</span>` : ''}</div>
         <div><i class="bi bi-telephone"></i> ${esc(formatTel(p.cliente.telefono))}</div>
         <div><i class="bi ${p.tipo_entrega==='delivery'?'bi-geo-alt':'bi-shop'}"></i> ${p.tipo_entrega==='delivery' ? esc(p.cliente.direccion) : 'Retira en el local'}</div>
         <div><i class="bi bi-wallet2"></i> Paga con <select class="medio-sel" data-medio="${p.id}" title="Si el cliente pagó distinto, cambialo acá" ${p.estado==='cancelado'?'disabled':''}>${Object.entries(RIKO_LISTAS.MEDIOS_PAGO).map(([k,v]) => `<option value="${k}" ${p.medio_pago===k?'selected':''}>${v}</option>`).join('')}</select></div>
         ${p.aclaraciones ? `<div class="aclar"><b>Aclaración:</b> ${esc(p.aclaraciones)}</div>` : ''}
       </div>
       <ul class="items">
-        ${p.items.map(i => itemLi(i)).join('')}
+        ${p.items.map(i => itemLi(i)).join('')}${envioLi(p)}
       </ul>
     </div>
     <div class="order-f">
@@ -567,7 +606,7 @@ function detalleVenta(p){
   openModal(`Pedido web #${p.numero}`, `
     <div class="two meta" style="margin-bottom:10px"><div>Ingresado:<br><b style="color:var(--text)">${fechaHora(p.creado_at)}</b></div><div>Confirmado:<br><b style="color:var(--text)">${fechaHora(p.confirmado_at)}</b></div></div>
     <p style="text-align:center;text-transform:uppercase;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 0">${p.tipo_entrega === 'delivery' ? 'Delivery · ' + esc(p.cliente.direccion) : 'Retira en el local'}</p>
-    <ul class="items">${p.items.map(i => itemLi(i, true)).join('')}</ul>
+    <ul class="items">${p.items.map(i => itemLi(i, true)).join('')}${envioLi(p)}</ul>
     ${p.aclaraciones ? `<div class="aclar">${esc(p.aclaraciones)}</div>` : ''}
     <p style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;border-top:1px solid var(--border);padding-top:8px"><span>Importe final:</span><span style="color:var(--primary)">${money(p.total)}</span></p>
     <p class="meta">${esc(p.cliente.nombre)} · ${esc(formatTel(p.cliente.telefono))} · Pagó con ${RIKO_LISTAS.MEDIOS_PAGO[p.medio_pago] || 'Efectivo'}</p>
@@ -624,10 +663,29 @@ function prodRow(p){
     <span class="ribbon">AGOTADO</span>
   </div>`;
 }
+// Achica la foto en el navegador (máx. 1200 px, JPG) para que suba rápido y la carta cargue liviana.
+function achicarFoto(file, max = 1200){
+  return new Promise((ok, mal) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? ok(new File([b], 'producto.jpg', {type: 'image/jpeg'})) : mal(new Error('no se pudo convertir la foto')), 'image/jpeg', 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error('el navegador no pudo abrir esa foto (probá con una JPG o PNG)')); };
+    img.src = url;
+  });
+}
 function modalProducto(p){
   const cats = cache.cats, nuevo = !p;
-  const d = p || {nombre:'', id_categoria:cats[0] && cats[0].id, descripcion:'', precio:'', imagen_url:'', agotado:false, subcategoria:'', permite_media:false, precio_media:null, opciones:[]};
+  const d = p || {nombre:'', id_categoria:cats[0] && cats[0].id, descripcion:'', precio:'', imagen_url:'', agotado:false, subcategoria:'', permite_media:false, precio_media:null, opciones:[], etiquetas:[], alergenos:[], happy:false, trad:{}};
   let grupos = JSON.parse(JSON.stringify(d.opciones || []));
+  const trad = JSON.parse(JSON.stringify(d.trad || {}));
+  ['en', 'pt'].forEach(l => { trad[l] = Object.assign({ nombre: '', descripcion: '', opciones: [] }, trad[l] || {}); if (trad[l].nombre === d.nombre) trad[l].nombre = ''; });
+  const {ETIQUETAS, ALERGENOS} = RIKO_UTIL;
+  const propias = cache.cfg.etiquetas_propias || [];
   const secciones = [...new Set(cache.prods.map(x => x.subcategoria).filter(Boolean))];
   openModal(nuevo ? 'Nuevo producto' : 'Editar producto', `
     <div class="prod-form">
@@ -652,8 +710,32 @@ function modalProducto(p){
           </div>
           <div class="meta">Separá las opciones con comas. Se muestran como casillas grandes al tocar el plato en la tienda.</div>
         </div>
-        <div class="field"><label>Imagen (link)</label><input id="pImg" value="${esc(d.imagen_url)}" placeholder="https://..."></div>
-        <div class="field"><label>O subir una foto</label><input id="pFile" type="file" accept="image/*"><div class="meta" id="pUp"></div></div>
+        <div class="field"><label>Indicaciones que se ven abajo del plato</label>
+          <div class="etq-grid">${Object.entries(ETIQUETAS).map(([k, v]) => `<label class="etq"><input type="checkbox" data-etq="${k}" ${(d.etiquetas || []).includes(k) ? 'checked' : ''}>${v.icon} ${esc(v.es)}</label>`).join('')}
+            ${propias.map(c => `<label class="etq"><input type="checkbox" data-etq="${esc(c.id)}" ${(d.etiquetas || []).includes(c.id) ? 'checked' : ''}>${esc(c.es)}</label>`).join('')}</div>
+          <div class="meta">Tus propias etiquetas (ej: "Nuevo", "Contiene maní") se crean en <b>Carta → Etiquetas propias</b>.</div>
+        </div>
+        <div class="field"><label>Alérgenos (en la carta dice "Contiene: …")</label>
+          <div class="etq-grid">${Object.entries(ALERGENOS).map(([k, v]) => `<label class="etq"><input type="checkbox" data-alg="${k}" ${(d.alergenos || []).includes(k) ? 'checked' : ''}>${esc(v.es.charAt(0).toUpperCase() + v.es.slice(1))}</label>`).join('')}</div>
+        </div>
+        <div class="field"><label>Promociones</label><label class="chk"><input type="checkbox" id="pHappy" ${d.happy ? 'checked' : ''}> Entra en el happy hour (el descuento y el horario se eligen en Carta)</label></div>
+        <details class="trad"><summary><i class="bi bi-translate"></i> Traducciones (English / Português) — si las dejás vacías se muestra en español</summary>
+          ${['en', 'pt'].map(l => `<div class="trad-l"><h4>${l === 'en' ? 'English' : 'Português'}</h4>
+            <div class="field"><label>Nombre</label><input data-tn="${l}" value="${esc(trad[l].nombre)}" placeholder="${esc(d.nombre || 'Igual que en español')}" maxlength="80"></div>
+            <div class="field"><label>Descripción</label><textarea data-td="${l}" maxlength="300">${esc(trad[l].descripcion)}</textarea></div>
+            <div data-to="${l}"></div></div>`).join('')}
+        </details>
+        <div class="field"><label>Foto del producto</label>
+          <div class="foto-box">
+            <div class="foto-prev" id="fotoPrev"></div>
+            <div class="foto-acts">
+              <label class="btn gold foto-btn"><i class="bi bi-camera-fill"></i> Sacar o elegir foto<input id="pFile" type="file" accept="image/*" hidden></label>
+              <button type="button" class="btn ghost" id="pFotoX" style="padding:6px 10px">Quitar foto</button>
+              <div class="meta" id="pUp">Desde el celular podés sacarla con la cámara. Se achica sola para que la carta cargue rápido.</div>
+            </div>
+          </div>
+          <details class="mini"><summary>O pegar el link de una imagen</summary><input id="pImg" value="${esc(d.imagen_url)}" placeholder="https://..." style="margin-top:6px"></details>
+        </div>
         <label class="switch"><input type="checkbox" id="pDisp" ${d.agotado ? '' : 'checked'}><span class="track"></span><span class="lbl-on">Disponible</span><span class="lbl-off">Agotado</span></label>
       </div>
       <div><p class="preview-note">Así se ve en la tienda:</p><div id="pPrev"></div></div>
@@ -663,7 +745,25 @@ function modalProducto(p){
   const leer = () => { const media = $('#pMedia').checked; return { nombre: $('#pNom').value.trim(), id_categoria: +$('#pCat').value, descripcion: $('#pDes').value.trim(),
     precio: Number($('#pPre').value), imagen_url: $('#pImg').value.trim(), agotado: !$('#pDisp').checked,
     subcategoria: $('#pSub').value.trim(), permite_media: media, precio_media: media && $('#pPreMed').value !== '' ? Number($('#pPreMed').value) : null,
-    opciones: limpiarGrupos() }; };
+    opciones: limpiarGrupos(),
+    etiquetas: [...$$('[data-etq]')].filter(x => x.checked).map(x => x.dataset.etq),
+    alergenos: [...$$('[data-alg]')].filter(x => x.checked).map(x => x.dataset.alg),
+    happy: $('#pHappy').checked, trad: leerTrad() }; };
+  // Traducciones: lo que queda vacío se muestra en español en la carta.
+  const leerTrad = () => { const out = {};
+    ['en', 'pt'].forEach(l => { const ops = [];
+      grupos.forEach((g, gi) => { const titulo = String(g.titulo || '').trim(), items = [...new Set((g.items || []).map(x => String(x).trim()).filter(Boolean))];
+        if (!titulo || !items.length) return; const tg = trad[l].opciones[gi] || {};
+        ops.push({ titulo: String(tg.titulo || '').trim() || titulo, items: items.map((x, ii) => String((tg.items || [])[ii] || '').trim() || x) }); });
+      out[l] = { nombre: trad[l].nombre.trim(), descripcion: trad[l].descripcion.trim(), opciones: ops }; });
+    return out; };
+  const pintarTradOpc = () => ['en', 'pt'].forEach(l => {
+    const box = $(`[data-to="${l}"]`); if (!box) return;
+    box.innerHTML = grupos.length ? `<label style="font-size:11px;color:var(--text2);text-transform:uppercase">Opciones del plato</label>` + grupos.map((g, gi) => { const tg = trad[l].opciones[gi] || {};
+      return `<div class="opc-ed"><input data-tot="${l}:${gi}" value="${esc(tg.titulo || '')}" placeholder="${esc(g.titulo || 'Título')}"><input data-toi="${l}:${gi}" value="${esc((tg.items || []).join(', '))}" placeholder="${esc((g.items || []).join(', ') || 'Opciones separadas por coma')}" style="margin-top:6px;width:100%"></div>`; }).join('') : '';
+    box.querySelectorAll('[data-tot]').forEach(el => el.oninput = () => { const [ll, gi] = el.dataset.tot.split(':'); trad[ll].opciones[gi] = Object.assign({items: []}, trad[ll].opciones[gi], {titulo: el.value}); });
+    box.querySelectorAll('[data-toi]').forEach(el => el.oninput = () => { const [ll, gi] = el.dataset.toi.split(':'); trad[ll].opciones[gi] = Object.assign({titulo: ''}, trad[ll].opciones[gi], {items: el.value.split(',').map(x => x.trim())}); });
+  });
   const pintarOpc = () => {
     $('#pOpc').innerHTML = grupos.map((g, i) => `<div class="opc-ed">
       <div class="row2"><input data-gt="${i}" value="${esc(g.titulo)}" placeholder="Título (ej: Si querés, podés elegir sin TACC)" maxlength="80"><button type="button" class="icon-btn del" data-gdel="${i}" title="Quitar grupo"><i class="bi bi-trash3"></i></button></div>
@@ -671,22 +771,34 @@ function modalProducto(p){
     </div>`).join('');
     $$('[data-gt]').forEach(el => el.oninput = () => { grupos[+el.dataset.gt].titulo = el.value; prev(); });
     $$('[data-gi]').forEach(el => el.oninput = () => { grupos[+el.dataset.gi].items = el.value.split(','); prev(); });
-    $$('[data-gdel]').forEach(el => el.onclick = () => { grupos.splice(+el.dataset.gdel, 1); pintarOpc(); prev(); });
+    $$('[data-gdel]').forEach(el => el.onclick = () => { const i = +el.dataset.gdel; grupos.splice(i, 1); ['en', 'pt'].forEach(l => trad[l].opciones.splice(i, 1)); pintarOpc(); prev(); });
+    pintarTradOpc();
   };
   const PRESETS = { tacc: {titulo:'Si querés, podés elegir sin TACC', items:['sin TACC']}, quitar: {titulo:'Si querés, podés quitar algún ingrediente', items:[]}, vacio: {titulo:'', items:[]} };
   $$('[data-preset]').forEach(b => b.onclick = () => { grupos.push(JSON.parse(JSON.stringify(PRESETS[b.dataset.preset]))); pintarOpc(); prev(); const ins = $$('#pOpc [data-gi]'); if (ins.length) ins[ins.length - 1].focus(); });
   $('#pMedia').onchange = () => { $('#pPreMed').style.display = $('#pMedia').checked ? '' : 'none'; if ($('#pMedia').checked && $('#pPreMed').value === '' && $('#pPre').value) $('#pPreMed').value = Math.round(Number($('#pPre').value) / 2); prev(); };
-  const prev = () => { $('#pPrev').innerHTML = storeCard(Object.assign({id:0}, leer()), true); };
+  const prev = () => { const v = leer(); $('#pPrev').innerHTML = storeCard(Object.assign({id:0}, v), true);
+    $('#fotoPrev').innerHTML = v.imagen_url ? `<img src="${esc(v.imagen_url)}" alt="">` : '📷'; $('#pFotoX').style.display = v.imagen_url ? '' : 'none'; };
+  $$('[data-etq],[data-alg],#pHappy').forEach(x => x.addEventListener('change', prev));
+  $$('[data-tn]').forEach(el => el.oninput = () => { trad[el.dataset.tn].nombre = el.value; });
+  $$('[data-td]').forEach(el => el.oninput = () => { trad[el.dataset.td].descripcion = el.value; });
+  $('#pFotoX').onclick = () => { $('#pImg').value = ''; $('#pUp').textContent = 'Sin foto: en la carta se ve el dibujo de sushi.'; prev(); };
   ['#pNom','#pPre','#pDes','#pImg','#pCat','#pPreMed'].forEach(s => $(s).addEventListener('input', prev));
   pintarOpc();
   $('#pDisp').addEventListener('change', prev);
   $('#pFile').onchange = async () => {
     const f = $('#pFile').files[0]; if (!f) return;
-    if (f.size > 4 * 1024 * 1024) { $('#pUp').textContent = 'La foto pesa más de 4 MB. Probá con una más chica.'; return; }
-    $('#pUp').textContent = 'Subiendo foto…'; $('#pSave').disabled = true;
-    try { $('#pImg').value = await api.productos.subirImagen(f); $('#pUp').textContent = 'Foto lista.'; prev(); }
-    catch(e) { $('#pUp').textContent = 'No se pudo subir la foto: ' + e.message; }
-    $('#pSave').disabled = false;
+    if (!/^image\//.test(f.type)) { $('#pUp').textContent = 'Ese archivo no es una foto.'; return; }
+    if (f.size > 25 * 1024 * 1024) { $('#pUp').textContent = 'La foto pesa más de 25 MB. Probá con otra.'; return; }
+    $('#pUp').textContent = 'Preparando la foto…'; $('#pSave').disabled = true;
+    try {
+      const chica = await achicarFoto(f);
+      $('#fotoPrev').innerHTML = `<img src="${URL.createObjectURL(chica)}" alt="">`;
+      $('#pUp').textContent = 'Subiendo foto…';
+      $('#pImg').value = await api.productos.subirImagen(chica);
+      $('#pUp').textContent = `Foto lista (${Math.max(1, Math.round(chica.size / 1024))} KB). Tocá Confirmar para guardar.`; prev();
+    } catch(e) { $('#pUp').textContent = 'No se pudo subir la foto: ' + e.message; }
+    $('#pSave').disabled = false; $('#pFile').value = '';
   };
   prev();
   $('#pSave').onclick = async () => {
@@ -707,6 +819,105 @@ function modalEliminar(p){
   $('#okDel').onclick = async () => { $('#okDel').disabled = true; await safe(() => api.productos.remove(p.id), `Producto <b>${esc(p.nombre)}</b> eliminado.`); closeModal(); };
 }
 
+/* ---------- AJUSTES DE LA CARTA (horario, envío, happy hour, menú del día, etiquetas) ---------- */
+let borrador = null, borradorSucio = false;
+const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+function renderAjustes(){
+  // Si el dueño está escribiendo, no se redibuja de fondo para no perder lo cargado.
+  if (borrador && borradorSucio && $('#cfgForm')) return;
+  borrador = JSON.parse(JSON.stringify(cache.cfg)); borradorSucio = false;
+  $('#topActions').innerHTML = `<a class="top-btn wide" href="tienda.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Ver la carta</a>`;
+  const c = borrador, happyProds = cache.prods.filter(p => p.happy);
+  const secciones = [...new Set(cache.prods.map(p => p.subcategoria).filter(Boolean))];
+  $('#main').innerHTML = `
+    <div class="panel wide" id="cfgForm">
+      <p class="preview-note"><i class="bi bi-info-circle"></i> Todo lo que cambies acá se ve en la carta apenas tocás <b>Guardar ajustes</b>.</p>
+      <div class="cfg-grid">
+        <section class="cfg"><h3><i class="bi bi-clock"></i> Horario del local</h3>
+          <div class="field"><label>Días que abre</label><div class="dias">${DIAS.map((d, i) => `<label><input type="checkbox" data-dia="${i}" ${c.horario.dias.includes(i) ? 'checked' : ''}>${d}</label>`).join('')}</div></div>
+          <div class="two"><div class="field"><label>Abre</label><input type="time" data-k="horario.abre" value="${esc(c.horario.abre)}"></div>
+            <div class="field"><label>Cierra</label><input type="time" data-k="horario.cierra" value="${esc(c.horario.cierra)}"></div></div>
+          <p class="meta">En la carta se ve "Abierto · cierra a las…" o "Cerrado · abre a las…". Igual se pueden mandar pedidos con el local cerrado; se confirman al abrir.</p>
+        </section>
+        <section class="cfg"><h3><i class="bi bi-scooter"></i> Delivery</h3>
+          <div class="two"><div class="field"><label>Costo de envío ($)</label><input type="number" min="0" step="100" data-k="envio.costo" data-n value="${esc(c.envio.costo)}"></div>
+            <div class="field"><label>Pedido mínimo para delivery ($)</label><input type="number" min="0" step="500" data-k="envio.minimo" data-n value="${esc(c.envio.minimo)}"></div></div>
+          <p class="meta">El envío se suma al total del pedido. Con 0 no se cobra envío o no hay mínimo. El retiro en el local no paga envío.</p>
+          <div class="field"><label>Link para dejar reseña en Google (opcional)</label><input data-k="resena_url" value="${esc(c.resena_url)}" placeholder="https://g.page/r/..."></div>
+        </section>
+        <section class="cfg"><h3><i class="bi bi-cup-straw"></i> Happy hour</h3>
+          <label class="chk" style="font-size:13px"><input type="checkbox" data-k="happy.activo" ${c.happy.activo ? 'checked' : ''}> Happy hour activado</label>
+          <div class="two" style="grid-template-columns:1fr 1fr 1fr"><div class="field"><label>Desde</label><input type="time" data-k="happy.desde" value="${esc(c.happy.desde)}"></div>
+            <div class="field"><label>Hasta</label><input type="time" data-k="happy.hasta" value="${esc(c.happy.hasta)}"></div>
+            <div class="field"><label>Descuento %</label><input type="number" min="1" max="90" data-k="happy.pct" data-n value="${esc(c.happy.pct)}"></div></div>
+          <div class="meta">Productos con descuento (${happyProds.length}):</div>
+          <div class="happy-list">${happyProds.map(p => `<span>${esc(p.nombre)}</span>`).join('') || '<span style="border-style:dashed">Ninguno todavía</span>'}</div>
+          <button type="button" class="btn ghost" id="elegirHappy"><i class="bi bi-check2-square"></i> Elegir productos</button>
+          <p class="meta">En la carta los productos elegidos muestran el precio tachado y el precio con descuento durante ese horario. El precio se redondea a $50.</p>
+        </section>
+        <section class="cfg"><h3><i class="bi bi-calendar-check"></i> Menú del día</h3>
+          <label class="chk" style="font-size:13px"><input type="checkbox" data-k="menu_dia.activo" ${c.menu_dia.activo ? 'checked' : ''}> Mostrar el menú del día</label>
+          <div class="field"><label>Precio ($)</label><input type="number" min="0" step="100" data-k="menu_dia.precio" data-n value="${esc(c.menu_dia.precio)}"></div>
+          <div class="field"><label>Qué incluye (español)</label><textarea data-k="menu_dia.texto.es" maxlength="200" placeholder="Ej: Roll Philadelphia + gyozas + bebida">${esc(c.menu_dia.texto.es)}</textarea></div>
+          <div class="two"><div class="field"><label>English</label><textarea data-k="menu_dia.texto.en" maxlength="200">${esc(c.menu_dia.texto.en)}</textarea></div>
+            <div class="field"><label>Português</label><textarea data-k="menu_dia.texto.pt" maxlength="200">${esc(c.menu_dia.texto.pt)}</textarea></div></div>
+          <p class="meta">Se ve arriba de la carta con el botón "Pedir menú del día". Si falta el precio o el texto, no se muestra.</p>
+        </section>
+        <section class="cfg"><h3><i class="bi bi-tags"></i> Etiquetas propias</h3>
+          <p class="meta" style="margin-top:0">Se suman a las fijas (Sin TACC, Vegano, Picante…). Después las marcás en cada plato desde <b>Menú → Editar</b>.</p>
+          <div class="etq-row" style="font-size:11px;color:var(--text2)"><span>ESPAÑOL</span><span>ENGLISH</span><span>PORTUGUÊS</span><span></span></div>
+          <div id="etqList"></div>
+          <button type="button" class="btn ghost" id="addEtq"><i class="bi bi-plus-lg"></i> Nueva etiqueta</button>
+        </section>
+        ${secciones.length ? `<section class="cfg"><h3><i class="bi bi-translate"></i> Secciones en otros idiomas</h3>
+          <div class="sec-row" style="font-size:11px;color:var(--text2)"><span>SECCIÓN</span><span>ENGLISH</span><span>PORTUGUÊS</span></div>
+          ${secciones.map(sb => `<div class="sec-row"><span>${esc(sb)}</span><input data-sec="${esc(sb)}" data-li="0" value="${esc((c.secciones_trad[sb] || [])[0] || '')}" placeholder="${esc(sb)}"><input data-sec="${esc(sb)}" data-li="1" value="${esc((c.secciones_trad[sb] || [])[1] || '')}" placeholder="${esc(sb)}"></div>`).join('')}
+        </section>` : ''}
+      </div>
+      <div class="cfg-save"><button class="btn ghost" id="cfgUndo">Deshacer cambios</button><button class="btn ok" id="cfgSave"><i class="bi bi-check2"></i>Guardar ajustes</button></div>
+    </div>`;
+  const sucio = () => { borradorSucio = true; };
+  const setK = (k, v) => { const ps = k.split('.'); let o = borrador; ps.slice(0, -1).forEach(x => { o[x] = o[x] || {}; o = o[x]; }); o[ps[ps.length - 1]] = v; sucio(); };
+  $$('#cfgForm [data-k]').forEach(el => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () =>
+    setK(el.dataset.k, el.type === 'checkbox' ? el.checked : el.hasAttribute('data-n') ? Number(el.value || 0) : el.value)));
+  $$('#cfgForm [data-dia]').forEach(el => el.onchange = () => { borrador.horario.dias = [...$$('#cfgForm [data-dia]')].filter(x => x.checked).map(x => +x.dataset.dia); sucio(); });
+  $$('#cfgForm [data-sec]').forEach(el => el.oninput = () => { const t = borrador.secciones_trad[el.dataset.sec] = (borrador.secciones_trad[el.dataset.sec] || ['', '']).slice(); t[+el.dataset.li] = el.value; sucio(); });
+  const pintarEtq = () => {
+    $('#etqList').innerHTML = (borrador.etiquetas_propias || []).map((e, i) => `<div class="etq-row"><input data-ei="${i}" data-el="es" value="${esc(e.es)}" placeholder="Ej: Nuevo" maxlength="30"><input data-ei="${i}" data-el="en" value="${esc(e.en || '')}" placeholder="New" maxlength="30"><input data-ei="${i}" data-el="pt" value="${esc(e.pt || '')}" placeholder="Novo" maxlength="30"><button type="button" class="icon-btn del" data-edel="${i}" title="Borrar etiqueta"><i class="bi bi-trash3"></i></button></div>`).join('') || '<p class="meta">Todavía no hay etiquetas propias.</p>';
+    $$('#etqList [data-ei]').forEach(el => el.oninput = () => { borrador.etiquetas_propias[+el.dataset.ei][el.dataset.el] = el.value; sucio(); });
+    $$('#etqList [data-edel]').forEach(el => el.onclick = () => { borrador.etiquetas_propias.splice(+el.dataset.edel, 1); sucio(); pintarEtq(); });
+  };
+  pintarEtq();
+  $('#addEtq').onclick = () => { borrador.etiquetas_propias = borrador.etiquetas_propias || []; borrador.etiquetas_propias.push({ id: 'c_' + Date.now().toString(36), es: '', en: '', pt: '' }); sucio(); pintarEtq(); const ins = $$('#etqList [data-el="es"]'); ins[ins.length - 1].focus(); };
+  $('#elegirHappy').onclick = modalHappy;
+  $('#cfgUndo').onclick = () => { borradorSucio = false; renderAjustes(); };
+  $('#cfgSave').onclick = async () => {
+    const b = borrador;
+    if ((b.horario.abre && !b.horario.cierra) || (!b.horario.abre && b.horario.cierra)) { toast('Completá la hora de apertura y la de cierre (o dejá las dos vacías).'); return; }
+    if (b.happy.activo && !(b.happy.pct > 0 && b.happy.pct <= 90)) { toast('El descuento del happy hour tiene que ser entre 1 y 90 %.'); return; }
+    if (b.menu_dia.activo && (!(b.menu_dia.precio > 0) || !b.menu_dia.texto.es.trim())) { toast('Para mostrar el menú del día cargale el precio y qué incluye.'); return; }
+    b.etiquetas_propias = (b.etiquetas_propias || []).map(e => ({ id: e.id, es: e.es.trim(), en: (e.en || '').trim(), pt: (e.pt || '').trim() })).filter(e => e.es);
+    $('#cfgSave').disabled = true;
+    const r = await safe(() => api.config.save(b), 'Ajustes de la carta guardados.');
+    if (r) { cache.cfg = r; borradorSucio = false; renderAjustes(); } else $('#cfgSave').disabled = false;
+  };
+}
+function modalHappy(){
+  const sel = new Set(cache.prods.filter(p => p.happy).map(p => p.id));
+  openModal('Productos en happy hour', `
+    <p class="meta" style="margin-top:0">Marcá los productos que tienen descuento en el horario del happy hour.</p>
+    ${cache.cats.map(c => { const ps = cache.prods.filter(p => p.id_categoria === c.id); if (!ps.length) return '';
+      return `<div class="hp-cat">${esc(c.nombre)} <button type="button" class="btn ghost" data-todos="${c.id}" style="padding:2px 8px;font-size:11px;min-height:0">Todos</button></div><div class="etq-grid">${ps.map(p => `<label class="etq"><input type="checkbox" data-hp="${p.id}" ${sel.has(p.id) ? 'checked' : ''}>${esc(p.nombre)}</label>`).join('')}</div>`; }).join('')}
+  `, `<button class="btn ghost" data-close>Volver</button><button class="btn ok" id="hpSave"><i class="bi bi-check2"></i>Guardar</button>`, true);
+  $$('[data-todos]').forEach(b => b.onclick = () => { const xs = [...$$(`[data-hp]`)].filter(x => cache.prods.find(p => p.id === +x.dataset.hp).id_categoria === +b.dataset.todos); const todos = xs.every(x => x.checked); xs.forEach(x => x.checked = !todos); });
+  $('#hpSave').onclick = async () => {
+    const cambios = [...$$('[data-hp]')].filter(x => x.checked !== sel.has(+x.dataset.hp));
+    $('#hpSave').disabled = true;
+    const r = await safe(async () => { for (const x of cambios) await api.productos.update(+x.dataset.hp, { happy: x.checked }); return true; }, `Happy hour: ${cambios.length} producto(s) actualizados.`);
+    if (r) { await refresh().catch(() => {}); borradorSucio = false; closeModal(); } else $('#hpSave').disabled = false;
+  };
+}
+
 /* ---------- VISTA DE LA TIENDA ---------- */
 function storeCard(p, preview){
   return `
@@ -715,6 +926,8 @@ function storeCard(p, preview){
     <div class="s-body grey">
       <div class="s-name">${esc(p.nombre || 'Nombre del producto')}</div>
       ${p.descripcion ? `<div class="s-desc">${esc(p.descripcion)}</div>` : ''}
+      ${(p.etiquetas || []).length ? `<div class="s-tags">${p.etiquetas.map(e => RIKO_UTIL.ETIQUETAS[e] ? `<span>${RIKO_UTIL.ETIQUETAS[e].icon} ${esc(RIKO_UTIL.ETIQUETAS[e].es)}</span>` : ((cache.cfg.etiquetas_propias || []).find(c => c.id === e) ? `<span>${esc(cache.cfg.etiquetas_propias.find(c => c.id === e).es)}</span>` : '')).join('')}</div>` : ''}
+      ${(p.alergenos || []).length ? `<div class="s-alg">Contiene: ${esc(p.alergenos.map(a => (RIKO_UTIL.ALERGENOS[a] || {}).es).filter(Boolean).join(', '))}</div>` : ''}
       ${(p.opciones || []).length && !p.agotado ? `<div class="s-opc"><i class="bi bi-sliders"></i> Podés pedirlo ${esc(p.opciones.flatMap(g => g.items).join(', '))}</div>` : ''}
       <div class="s-foot">
         <button class="s-add" ${p.agotado ? 'disabled' : ''} tabindex="-1">${p.agotado ? 'Sin stock' : '+ Agregar'}</button>
