@@ -162,11 +162,17 @@ footer .social a{color:var(--primary)}
 .warn-box{background:#4a2327;border:1px solid #dc3545;color:#ffd5d9;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:10px}
 
 /* Idiomas */
-.langs{position:absolute;right:10px;top:10px;z-index:3;display:flex;gap:4px;background:rgba(20,18,17,.72);border:1px solid var(--border);border-radius:20px;padding:3px}
-.langs button{border:0;background:transparent;color:var(--text);font-weight:700;font-size:12.5px;border-radius:16px;padding:6px 10px;min-width:40px}
-.langs button.active{background:var(--primary);color:#23211F}
+.langs{display:flex;align-items:center;gap:8px;margin:2px 4px 10px;background:var(--card);border:2px solid var(--primary);border-radius:14px;padding:6px 8px}
+.langs .lbl{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--primary);white-space:nowrap;padding-left:4px}
+.langs .lbl i{font-size:18px}
+.langs .opts{display:flex;gap:6px;flex:1}
+.langs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;font-size:14px;border-radius:10px;padding:10px 6px;min-height:44px}
+.langs button .fl{font-size:18px;line-height:1}
+.langs button.active{background:var(--primary);border-color:var(--primary);color:#23211F}
+@media (max-width:420px){ .langs{flex-direction:column;align-items:stretch} .langs .lbl{justify-content:center} .langs button{font-size:13px} }
 .status.closed::before{background:var(--danger)}
-.status .hint{color:var(--text2)}
+.status{flex-wrap:wrap}
+.status .hint{color:var(--text2);flex-basis:100%;padding-left:14px}
 /* Buscador y filtros */
 .tools{margin:0 4px 8px}
 .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:0 14px}
@@ -213,11 +219,11 @@ footer .social a{color:var(--primary)}
   <div class="head">
     <div class="hero" role="img" aria-label="Sushi de Riko"></div>
     <div class="logo" aria-hidden="true"></div>
-    <div class="langs" id="langs" role="group" aria-label="Idioma / Language"></div>
   </div>
   <h1>Riko Sushi & Wok - San Martín de los Andes.</h1>
   <p class="status" id="status">…</p>
   <div class="info" id="info"></div>
+  <div class="langs" id="langs" role="group" aria-label="Idioma / Language / Idioma"></div>
   <div class="tools">
     <label class="search"><i class="bi bi-search"></i><input id="q" type="search" autocomplete="off"><button type="button" id="qX" hidden aria-label="Borrar">&times;</button></label>
     <div class="filtros" id="filtros"></div>
@@ -269,7 +275,7 @@ const pesos = n => '$' + Number(n).toLocaleString('es-AR', {maximumFractionDigit
 
 /* ===== Textos de la tienda en 3 idiomas (el pedido le llega al local siempre en español) ===== */
 const T = {
- es: { hint:'Tocá un producto para sumarlo a tu pedido.', open:'Abierto · cierra a las {h}', closed:'Cerrado · abre a las {h}', closedToday:'Hoy cerrado',
+ es: { langLbl:'Idioma / Language', hint:'Tocá un producto para sumarlo a tu pedido.', open:'Abierto · cierra a las {h}', closed:'Cerrado · abre a las {h}', closedToday:'Hoy cerrado',
    search:'Buscar en la carta…', all:'Todas las categorías', nores:'No encontramos platos con esa búsqueda o filtro.', clear:'Ver todo',
    envio:'Delivery: envío {c}', minimo:'Pedido mínimo para delivery: {m}', retiro:'Retiro en el local sin cargo',
    hh_title:'Happy hour', hh_txt:'{p}% off en los productos marcados, de {a} a {b}.', hh_now:'¡AHORA!', hh_today:'Hoy',
@@ -293,7 +299,7 @@ const T = {
    errSold:'Un producto se agotó recién. Lo marcamos en rojo: sacalo y volvé a enviar.', errRolls:'Los rolls se piden de a 1 roll entero como mínimo. Sumá ½ roll y volvé a enviar.',
    errChanged:'El local cambió algo de la carta recién. Revisá tu pedido y volvé a enviar.', errMin:'No llegás al pedido mínimo para delivery ({m}).', errNet:'No se pudo enviar el pedido. Revisá tu conexión y probá de nuevo.',
    added:'Agregaste {x}', soldOut:'{x} está agotado', review:'Dejanos tu reseña en Google', foot:'Página oficial de Riko Sushi & Wok en San Martín de los Andes', owner:'Propiedad de', contact:'Contacto', loading:'Cargando la carta…', loadErr:'No se pudo cargar la carta. Probá de nuevo en unos segundos.' },
- en: { hint:'Tap a dish to add it to your order.', open:'Open · closes at {h}', closed:'Closed · opens at {h}', closedToday:'Closed today',
+ en: { langLbl:'Language / Idioma', hint:'Tap a dish to add it to your order.', open:'Open · closes at {h}', closed:'Closed · opens at {h}', closedToday:'Closed today',
    search:'Search the menu…', all:'All categories', nores:'No dishes match your search or filter.', clear:'Show all',
    envio:'Delivery: {c} fee', minimo:'Minimum order for delivery: {m}', retiro:'Free pick-up at the restaurant',
    hh_title:'Happy hour', hh_txt:'{p}% off marked items, from {a} to {b}.', hh_now:'NOW!', hh_today:'Today',
@@ -317,7 +323,7 @@ const T = {
    errSold:'An item just sold out. It is marked in red: remove it and send again.', errRolls:'Rolls are ordered as at least 1 full roll. Add ½ roll and send again.',
    errChanged:'The restaurant just changed the menu. Check your order and send again.', errMin:'Your order is below the delivery minimum ({m}).', errNet:'The order could not be sent. Check your connection and try again.',
    added:'Added {x}', soldOut:'{x} is sold out', review:'Review us on Google', foot:'Official page of Riko Sushi & Wok in San Martín de los Andes', owner:'Made by', contact:'Contact', loading:'Loading the menu…', loadErr:'The menu could not be loaded. Please try again in a few seconds.' },
- pt: { hint:'Toque em um prato para adicioná-lo ao pedido.', open:'Aberto · fecha às {h}', closed:'Fechado · abre às {h}', closedToday:'Hoje fechado',
+ pt: { langLbl:'Idioma / Language', hint:'Toque em um prato para adicioná-lo ao pedido.', open:'Aberto · fecha às {h}', closed:'Fechado · abre às {h}', closedToday:'Hoje fechado',
    search:'Buscar no cardápio…', all:'Todas as categorias', nores:'Nenhum prato encontrado com essa busca ou filtro.', clear:'Ver tudo',
    envio:'Delivery: taxa de entrega {c}', minimo:'Pedido mínimo para entrega: {m}', retiro:'Retirada no local sem custo',
    hh_title:'Happy hour', hh_txt:'{p}% de desconto nos produtos marcados, das {a} às {b}.', hh_now:'AGORA!', hh_today:'Hoje',
@@ -342,7 +348,7 @@ const T = {
    errChanged:'O restaurante acabou de mudar o cardápio. Revise o pedido e envie de novo.', errMin:'Seu pedido não chega ao mínimo para entrega ({m}).', errNet:'Não foi possível enviar o pedido. Verifique a conexão e tente de novo.',
    added:'Você adicionou {x}', soldOut:'{x} está esgotado', review:'Avalie-nos no Google', foot:'Página oficial do Riko Sushi & Wok em San Martín de los Andes', owner:'Feito por', contact:'Contato', loading:'Carregando o cardápio…', loadErr:'Não foi possível carregar o cardápio. Tente de novo em alguns segundos.' }
 };
-const IDIOMAS = { es: 'ES', en: 'EN', pt: 'PT' };
+const IDIOMAS = { es: ['🇦🇷', 'Español'], en: ['🇺🇸', 'English'], pt: ['🇧🇷', 'Português'] };
 const NOMBRE_IDIOMA = { es: 'Español', en: 'Inglés', pt: 'Portugués' };
 let lang = (() => { try { const l = localStorage.getItem('riko_lang'); if (T[l]) return l; } catch(e) {} const n = (navigator.language || 'es').slice(0, 2).toLowerCase(); return T[n] ? n : 'es'; })();
 const t = (k, v = {}) => String((T[lang] && T[lang][k]) ?? T.es[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
@@ -406,12 +412,13 @@ async function cargar(){
 /* ===== Partes fijas de la página (cambian con el idioma o los ajustes del local) ===== */
 function pintarFijos(){
   document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang === 'en' ? 'en' : 'es-AR';
-  $('#langs').innerHTML = Object.entries(IDIOMAS).map(([k, v]) => `<button type="button" data-lang="${k}" class="${k === lang ? 'active' : ''}" aria-pressed="${k === lang}">${v}</button>`).join('');
+  $('#langs').innerHTML = `<span class="lbl"><i class="bi bi-translate"></i>${esc(t('langLbl'))}</span><div class="opts">` +
+    Object.entries(IDIOMAS).map(([k, [fl, nm]]) => `<button type="button" data-lang="${k}" class="${k === lang ? 'active' : ''}" aria-pressed="${k === lang}" lang="${k}"><span class="fl" aria-hidden="true">${fl}</span>${nm}</button>`).join('') + '</div>';
   const h = cfg.horario || {};
   if (h.abre && h.cierra) {
     const abierto = U.abiertoAhora(cfg);
     $('#status').className = 'status' + (abierto ? '' : ' closed');
-    $('#status').innerHTML = `${esc(abierto ? t('open', {h: h.cierra}) : t('closed', {h: h.abre}))} · <span class="hint">${esc(t('hint'))}</span>`;
+    $('#status').innerHTML = `${esc(abierto ? t('open', {h: h.cierra}) : t('closed', {h: h.abre}))}<span class="hint">${esc(t('hint'))}</span>`;
   } else { $('#status').className = 'status'; $('#status').innerHTML = `<span class="hint">${esc(t('hint'))}</span>`; }
   const inf = [];
   if (Number(cfg.envio.costo) > 0) inf.push(`<span><i class="bi bi-scooter"></i> ${esc(t('envio', {c: pesos(cfg.envio.costo)}))}</span>`);
