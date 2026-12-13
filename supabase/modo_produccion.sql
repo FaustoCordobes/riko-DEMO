@@ -12,3 +12,11 @@ drop policy if exists "demo sube fotos" on storage.objects;
 drop policy if exists "demo gastos" on public.gastos;
 drop policy if exists "demo gastos fijos" on public.gastos_fijos;
 drop policy if exists "demo edita config" on public.config_local;
+-- Sistema de caja (pos.sql): sin modo de prueba, solo usuarios con sesión.
+do $$ declare t text; begin
+  foreach t in array array['clientes','cuenta_clientes','proveedores','compras','cuenta_proveedores','cajas','cierres','movimientos_caja'] loop
+    if to_regclass('public.' || t) is not null then execute format('drop policy if exists "demo ve %s" on public.%I', t, t); end if;
+  end loop;
+  if to_regclass('public.clientes') is not null then drop policy if exists "demo edita clientes" on public.clientes; end if;
+  if to_regclass('public.proveedores') is not null then drop policy if exists "demo edita proveedores" on public.proveedores; end if;
+end $$;
