@@ -173,10 +173,10 @@ ul.items li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;bor
 <div id="toasts"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script>window.RIKO_CONFIG.TABLAS_EN_VIVO = ['pedidos', 'gastos', 'gastos_fijos'];</script>
-<script src="js/seed.js?v=9"></script>
-<script src="js/api.js?v=9"></script>
+<script src="js/seed.js?v=10"></script>
+<script src="js/api.js?v=10"></script>
 <script>
 {
 const {MEDIOS_PAGO, CATEGORIAS_GASTO, MEDIOS_GASTO} = window.RIKO_LISTAS;
@@ -323,7 +323,7 @@ function renderResumen(){
     </div>
     <div class="grid2">
       <div class="box"><h3>Entregas</h3>
-        ${barras([{k:'d', label:'Delivery', v: sum(deliv, p => p.total)}, {k:'r', label:'Retiro en el local', v: sum(ped.filter(p => p.tipo_entrega !== 'delivery'), p => p.total)}].filter(x => x.v), ing, k => k === 'd' ? '#C88A45' : '#897055')}
+        ${barras([{k:'d', label:'Delivery', v: sum(deliv, p => p.total)}, {k:'r', label:'Retiro, salón y anticipadas', v: sum(ped.filter(p => p.tipo_entrega !== 'delivery'), p => p.total)}].filter(x => x.v), ing, k => k === 'd' ? '#C88A45' : '#897055')}
         <p class="note" style="margin:10px 0 0">${punts.length ? `<b style="color:var(--text)">${aTiempo} de ${punts.length}</b> pedidos salieron a tiempo (${Math.round(aTiempo / punts.length * 100)}%). Demora promedio frente a lo prometido: <b style="color:var(--text)">${(() => { const m = Math.round(sum(punts, x => x.dif) / punts.length); return m > 0 ? m + ' min tarde' : Math.abs(m) + ' min antes'; })()}</b>.` : 'Todavía no hay pedidos marcados como listos para medir la puntualidad.'}</p>
       </div>
       <div class="box"><h3>Más vendidos</h3>
@@ -376,7 +376,7 @@ function renderComandas(){
     ${ps.length ? `<div class="scroll"><table class="list">
       <thead><tr><th>N°</th><th>Fecha</th><th>Entró</th><th>Confirmada</th><th>Debía salir</th><th>Salió</th><th>Puntualidad</th><th>Cliente</th><th>Entrega</th><th>Pago</th><th>Estado</th><th class="r">Total</th></tr></thead>
       <tbody>${ps.map(p => { const pu = puntualidad(p); const pt = !pu ? '<span class="punt curso">—</span>' : pu.dif === null ? '<span class="punt curso">en cocina</span>' : pu.dif <= 0 ? `<span class="punt ok">a tiempo${pu.dif < 0 ? ' (' + Math.abs(pu.dif) + ' min antes)' : ''}</span>` : `<span class="punt tarde">${pu.dif} min tarde</span>`;
-        return `<tr class="row" data-id="${p.id}"><td>#${p.numero}</td><td>${new Date(p.creado_at).toLocaleDateString('es-AR')}</td><td>${hora(p.creado_at)}</td><td>${hora(p.confirmado_at)}</td><td>${pu ? hora(pu.debia.toISOString()) : '—'}</td><td>${hora(p.listo_at)}</td><td>${pt}</td><td>${esc(p.cliente.nombre)}</td><td>${p.tipo_entrega === 'delivery' ? 'Delivery' : 'Retiro'}</td><td>${MEDIOS_PAGO[p.medio_pago] || '—'}</td><td><span class="tag ${p.estado}">${ESTADO_TXT[p.estado]}</span></td><td class="r">${money2(p.total)}</td></tr>`; }).join('')}</tbody>
+        return `<tr class="row" data-id="${p.id}"><td>#${p.numero}</td><td>${new Date(p.creado_at).toLocaleDateString('es-AR')}</td><td>${hora(p.creado_at)}</td><td>${hora(p.confirmado_at)}</td><td>${pu ? hora(pu.debia.toISOString()) : '—'}</td><td>${hora(p.listo_at)}</td><td>${pt}</td><td>${esc(p.cliente.nombre)}</td><td>${({delivery:'Delivery', retiro:'Retiro', salon:'Salón', anticipada:'Anticipada'})[p.tipo_entrega] || p.tipo_entrega}</td><td>${MEDIOS_PAGO[p.medio_pago] || '—'}</td><td><span class="tag ${p.estado}">${ESTADO_TXT[p.estado]}</span></td><td class="r">${money2(p.total)}</td></tr>`; }).join('')}</tbody>
       <tfoot><tr><td colspan="11">${ps.length} comanda${ps.length===1?'':'s'} · cobradas: ${cobr.length}</td><td class="r" style="color:var(--primary)">${money2(sum(cobr, p => p.total))}</td></tr></tfoot>
     </table></div>` : `<p class="empty">No hay comandas en este período con ese filtro.</p>`}
   </div>`;
@@ -397,7 +397,7 @@ function detalleComanda(p){
     </ul>
     <ul class="items">${p.items.map(i => `<li><span>${RIKO_UTIL.fmtCant(i.cantidad)} × ${esc(i.nombre)}${i.opciones ? `<br><small style="color:#f3c58f;font-weight:700;text-transform:uppercase">${esc(i.opciones)}</small>` : ''}${i.nota ? `<br><small style="color:var(--primary)">↳ ${esc(i.nota)}</small>` : ''}</span><span>${money2(i.subtotal ?? i.precio * i.cantidad)}</span></li>`).join('')}</ul>
     <p style="display:flex;justify-content:space-between;font-weight:700;font-size:16px"><span>Total</span><span style="color:var(--primary)">${money2(p.total)}</span></p>
-    <p class="note">${esc(p.cliente.nombre)} · ${esc(p.cliente.telefono)} · ${p.tipo_entrega === 'delivery' ? 'Delivery a ' + esc(p.cliente.direccion) : 'Retiro en el local'} · Pagó con ${MEDIOS_PAGO[p.medio_pago] || '—'}${p.aclaraciones ? '<br>Aclaración: ' + esc(p.aclaraciones) : ''}</p>`);
+    <p class="note">${esc(p.cliente.nombre)} · ${esc(p.cliente.telefono)} · ${p.tipo_entrega === 'delivery' ? 'Delivery a ' + esc(p.cliente.direccion) : p.tipo_entrega === 'salon' ? 'Salón' + (p.mesa ? ' · mesa ' + esc(p.mesa) : '') : 'Retiro en el local'} · Pagó con ${MEDIOS_PAGO[p.medio_pago] || '—'}${p.aclaraciones ? '<br>Aclaración: ' + esc(p.aclaraciones) : ''}</p>`);
 }
 
 /* ---------- GASTOS ---------- */

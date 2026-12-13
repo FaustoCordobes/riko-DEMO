@@ -73,6 +73,7 @@
   const completarConfig = d => { const c = JSON.parse(JSON.stringify(CONFIG_BASE)); d = d || {};
     Object.keys(c).forEach(k => { if (d[k] == null) return; c[k] = (typeof c[k] === 'object' && !Array.isArray(c[k])) ? Object.assign(c[k], d[k]) : d[k]; });
     c.menu_dia.texto = Object.assign({ es: '', en: '', pt: '' }, c.menu_dia.texto || {}); return c; };
+  const sinBase = fs => Object.fromEntries(fs.map(f => [f, async () => { throw new Error('Esta parte necesita la base compartida (Supabase): completá config.js.'); }]));
   window.RIKO_UTIL = { fmtCant, subtotalDe, minutosAR, enRango, happyAhora, precioDe, mediaDe, subtotalCon, abiertoAhora, ETIQUETAS, ALERGENOS, completarConfig };
 
   /* ---------------- MODO LOCAL ---------------- */
@@ -193,6 +194,13 @@
         async rango(desde, hasta) { return clone(db.pedidos).filter(p => p.creado_at >= desde && p.creado_at < hasta).sort((a, b) => a.creado_at.localeCompare(b.creado_at)); }
       },
 
+      // El sistema de caja necesita la base compartida (Supabase).
+      pos: sinBase(['crearComanda', 'cobrar', 'anular', 'pedidosCobrados', 'pedidosSinCobrar']),
+      clientes: sinBase(['list', 'create', 'update', 'remove', 'cuenta', 'cobranza']),
+      proveedores: sinBase(['list', 'create', 'update', 'remove', 'cuenta', 'pago']),
+      compras: sinBase(['list', 'create']),
+      cajas: sinBase(['list', 'abiertos', 'movimientos', 'movimiento', 'cerrar', 'cierres']),
+
       gastos: {
         async list(desde, hasta) { return clone(db.gastos).filter(g => g.fecha >= desde && g.fecha < hasta).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id); },
         async create(g) { db.ultimoGasto += 1; const x = Object.assign({ id: db.ultimoGasto, creado_at: now() }, g); db.gastos.push(x); save({ tabla: 'gastos', tipo: 'INSERT', id: x.id }); return clone(x); },
@@ -224,6 +232,7 @@
       opciones: Array.isArray(r.opciones) ? r.opciones : [],
       etiquetas: Array.isArray(r.etiquetas) ? r.etiquetas : [], alergenos: Array.isArray(r.alergenos) ? r.alergenos : [],
       happy: !!r.happy, trad: r.trad && typeof r.trad === 'object' ? r.trad : {} });
+    const numMov = m => Object.assign(m, { ingreso: Number(m.ingreso), egreso: Number(m.egreso) });
     const toPedido = r => ({
       id: String(r.id), numero: r.id, origen: r.origen, estado: r.estado,
       cliente: { nombre: r.cliente_nombre, telefono: r.cliente_telefono, direccion: r.cliente_direccion || '' },
@@ -231,6 +240,8 @@
       creado_at: r.creado_at, confirmado_at: r.confirmado_at, listo_at: r.listo_at, cancelado_at: r.cancelado_at,
       demora_min: r.demora_min, motivo_cancelacion: r.motivo_cancelacion || '', medio_pago: r.medio_pago || 'efectivo',
       costo_envio: Number(r.costo_envio || 0), idioma: r.idioma || 'es',
+      cliente_id: r.cliente_id ?? null, mesa: r.mesa || '', para_hora: r.para_hora || '', descuento: Number(r.descuento || 0),
+      cobrado_at: r.cobrado_at || null, cobro: { efectivo: Number(r.cobro_efectivo || 0), tarjeta: Number(r.cobro_tarjeta || 0), digital: Number(r.cobro_digital || 0), cuenta: Number(r.cobro_cuenta || 0) },
       items: (r.detalle_pedidos || []).sort((a, b) => a.id - b.id)
         .map(d => ({ producto_id: d.producto_id, nombre: d.nombre, precio: Number(d.precio), cantidad: Number(d.cantidad), nota: d.nota || '',
                      opciones: d.opciones || '', subtotal: d.subtotal == null ? Number(d.precio) * Number(d.cantidad) : Number(d.subtotal) }))
@@ -368,6 +379,50 @@
           }
           return out.map(toPedido);
         }
+      },
+
+      // ---------- Sistema de caja (pos.sql) ----------
+      pos: {
+        async crearComanda(p) { return chk(await sb.rpc('pos_crear_comanda', { p })); },
+        async cobrar(id, c) {
+          return chk(await sb.rpc('pos_cobrar', { p_pedido: Number(id), p_efectivo: c.efectivo || 0, p_tarjeta: c.tarjeta || 0, p_digital: c.digital || 0,
+            p_cuenta: c.cuenta || 0, p_descuento: c.descuento || 0, p_cliente_id: c.cliente_id || null }));
+        },
+        async anular(id, motivo) { return chk(await sb.rpc('pos_anular', { p_pedido: Number(id), p_motivo: motivo })); },
+        async pedidosCobrados(desde, hasta) {
+          return chk(await sb.from('pedidos').select('*, detalle_pedidos(*)').gte('cobrado_at', desde).lt('cobrado_at', hasta).order('cobrado_at', { ascending: false }).limit(1000)).map(toPedido);
+        },
+        async pedidosSinCobrar() {
+          return chk(await sb.from('pedidos').select('*, detalle_pedidos(*)').is('cobrado_at', null).in('estado', ['confirmado', 'listo']).order('creado_at', { ascending: false }).limit(300)).map(toPedido);
+        }
+      },
+      clientes: {
+        async list() { return chk(await sb.from('v_clientes').select('*').order('nombre')).map(c => Object.assign(c, { saldo: Number(c.saldo) })); },
+        async create(d) { return chk(await sb.from('clientes').insert(d).select().single()); },
+        async update(id, d) { return chk(await sb.from('clientes').update(d).eq('id', id).select().single()); },
+        async remove(id) { return chk(await sb.from('clientes').update({ activo: false }).eq('id', id)); },
+        async cuenta(id) { return chk(await sb.from('cuenta_clientes').select('*').eq('cliente_id', id).order('fecha', { ascending: true }).limit(2000)).map(m => Object.assign(m, { importe: Number(m.importe) })); },
+        async cobranza(id, importe, caja, nota) { return chk(await sb.rpc('pos_cobranza_cliente', { p_cliente: id, p_importe: importe, p_caja: caja, p_nota: nota || '' })); }
+      },
+      proveedores: {
+        async list() { return chk(await sb.from('v_proveedores').select('*').order('razon_social')).map(c => Object.assign(c, { saldo: Number(c.saldo) })); },
+        async create(d) { return chk(await sb.from('proveedores').insert(d).select().single()); },
+        async update(id, d) { return chk(await sb.from('proveedores').update(d).eq('id', id).select().single()); },
+        async remove(id) { return chk(await sb.from('proveedores').update({ activo: false }).eq('id', id)); },
+        async cuenta(id) { return chk(await sb.from('cuenta_proveedores').select('*').eq('proveedor_id', id).order('fecha', { ascending: true }).limit(2000)).map(m => Object.assign(m, { importe: Number(m.importe) })); },
+        async pago(id, importe, caja, nota) { return chk(await sb.rpc('pos_pago_proveedor', { p_proveedor: id, p_importe: importe, p_caja: caja, p_nota: nota || '' })); }
+      },
+      compras: {
+        async list(desde, hasta) { return chk(await sb.from('compras').select('*').gte('fecha', desde).lt('fecha', hasta).order('fecha', { ascending: false }).limit(1000)).map(c => Object.assign(c, { neto: Number(c.neto), iva: Number(c.iva), total: Number(c.total), pagado: Number(c.pagado) })); },
+        async create(p) { return chk(await sb.rpc('pos_compra', { p })); }
+      },
+      cajas: {
+        async list() { return chk(await sb.from('v_cajas').select('*').order('orden')).map(c => Object.assign(c, { inicio: Number(c.inicio), ingresos: Number(c.ingresos), egresos: Number(c.egresos) })); },
+        async abiertos(caja) { return chk(await sb.from('movimientos_caja').select('*').eq('caja_id', caja).is('cierre_id', null).order('fecha', { ascending: true }).limit(2000)).map(numMov); },
+        async movimientos(caja, desde, hasta) { return chk(await sb.from('movimientos_caja').select('*').eq('caja_id', caja).gte('fecha', desde).lt('fecha', hasta).order('fecha', { ascending: true }).limit(3000)).map(numMov); },
+        async movimiento(caja, concepto, ingreso, egreso, nota) { return chk(await sb.rpc('pos_movimiento', { p_caja: caja, p_concepto: concepto, p_ingreso: ingreso || 0, p_egreso: egreso || 0, p_nota: nota || '' })); },
+        async cerrar(caja) { return chk(await sb.rpc('pos_cerrar_caja', { p_caja: caja })); },
+        async cierres(caja, limite) { return chk(await sb.from('cierres').select('*').eq('caja_id', caja).order('fecha', { ascending: false }).limit(limite || 30)).map(c => Object.assign(c, { inicio: Number(c.inicio), ingresos: Number(c.ingresos), egresos: Number(c.egresos), cierre: Number(c.cierre) })); }
       },
 
       gastos: {

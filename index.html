@@ -263,6 +263,104 @@ table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bo
 .login-box .btn{justify-content:center;font-size:18px;padding:16px}
 .lg-err{color:#ff7a86;font-size:13px;margin:0;min-height:16px;text-align:center}
 
+
+/* --- Sistema de caja --- */
+.top-btn.gold-btn{background:var(--primary);color:#23211F;font-weight:700}
+.top-date{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 8px;color-scheme:dark}
+.order-h .orig{font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 6px;letter-spacing:.5px}
+.order-h .orig.web{background:#2d4a6b;color:#cfe3ff}.order-h .orig.loc{background:#4a3a28;color:#f3c58f}
+.order-h .tipo{font-size:12px;color:var(--text2);display:inline-flex;gap:4px;align-items:center}
+.cobrado{display:inline-flex;align-items:center;gap:5px;color:#7fd08c;font-weight:700;font-size:13px;padding:0 6px}
+.btn.mini{padding:5px 10px;font-size:12px}
+h3.sec{font-size:13px;color:var(--primary);text-transform:uppercase;margin:16px 0 8px;letter-spacing:.4px}
+.ref{color:#b99be6;font-size:12px}
+.nowrap{white-space:nowrap}
+tr.anulada td{opacity:.55;text-decoration:line-through}
+tr.anulada td .tag{text-decoration:none}
+.lnk{background:none;border:0;color:var(--primary);cursor:pointer;font-size:12.5px;padding:2px 0}
+.warn{background:#4a2327;border:1px solid #dc3545;color:#ffd5d9;border-radius:8px;padding:6px 10px;font-size:12.5px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.quick .btn{padding:6px 10px;font-size:12.5px}
+.cta-tot{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cta-tot>div{flex:1;min-width:110px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:11.5px;color:var(--text2);text-transform:uppercase}
+.cta-tot b{display:block;font-size:16px;color:var(--text);margin-top:2px;text-transform:none}
+.sumas{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:8px;font-size:14px}
+.sumas b{font-size:16px}
+/* Comanda */
+.cmd{display:grid;grid-template-columns:170px minmax(0,1fr) 380px;gap:12px;height:100%;box-sizing:border-box}
+.cmd-cats{display:flex;flex-direction:column;gap:6px;overflow:auto}
+.cmd-cat{background:#b59888;color:#23211F;border:0;border-radius:8px;padding:12px 10px;font-weight:700;font-size:12.5px;text-transform:uppercase;text-align:left;cursor:pointer}
+.cmd-cat.active{background:var(--primary);box-shadow:0 0 0 2px #fff3 inset}
+.cmd-mid{display:flex;flex-direction:column;gap:8px;min-height:0}
+.cmd-search{margin:0;flex:none}
+.cmd-prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;overflow:auto;align-content:start;padding-bottom:10px}
+.cmd-prod{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:78px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--text);cursor:pointer}
+.cmd-prod:hover{border-color:var(--primary)}
+.cmd-prod.flash{background:#4a3a28;border-color:var(--primary)}
+.cmd-prod .n{font-weight:700;font-size:13.5px;line-height:1.25}
+.cmd-prod .pr{color:var(--primary);font-weight:700;font-size:13px}
+.cmd-prod .pr small{color:var(--text2);font-weight:400}
+.cmd-prod>.bi{position:absolute;right:8px;top:8px;color:var(--primary)}
+.cmd-prod.agot{opacity:.5;cursor:not-allowed}
+.cmd-prod .ag{position:absolute;right:6px;bottom:6px;background:var(--danger);color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:1px 5px}
+.cmd-ped{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;min-height:0;overflow:auto}
+.cmd-h{font-weight:800;color:var(--primary);letter-spacing:.5px;margin-bottom:8px}
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
+.seg4 button{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 2px;font-size:11.5px;cursor:pointer}
+.seg4 button .bi{font-size:16px}
+.seg4 button.active{background:var(--primary);border-color:var(--primary);color:#23211F;font-weight:700}
+.cmd-datos .field{margin-bottom:8px}
+.cli-pick{font-size:13px;margin:4px 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cmd-items{flex:1;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 0;overflow:auto;min-height:120px}
+.cmd-it{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:6px 0;border-bottom:1px dashed var(--border)}
+.cmd-it:last-child{border-bottom:0}
+.cmd-it.bad{background:#4a232733}
+.cmd-it .q{display:flex;align-items:center;gap:4px}
+.cmd-it .q button{width:28px;height:28px;border-radius:50%;border:1px solid var(--primary);background:transparent;color:var(--primary);font-weight:800;cursor:pointer}
+.cmd-it .q span{min-width:26px;text-align:center;font-weight:700}
+.cmd-it .nm{font-size:13px;min-width:0}
+.cmd-it .nm small{color:var(--text2)}
+.cmd-it .ops{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0}
+.cmd-it .ops span{background:var(--primary);color:#23211F;border-radius:4px;padding:0 5px;font-size:10.5px;font-weight:800;text-transform:uppercase}
+.cmd-it .nota{width:100%;background:transparent;border:0;border-bottom:1px dotted var(--border);color:var(--text2);font-size:12px;padding:3px 0;margin-top:2px;outline:none}
+.cmd-it .st{font-weight:700;font-size:13px;white-space:nowrap}
+.cmd-env{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px}
+.cmd-env input{width:110px;text-align:right;background:var(--bg);border:0;border-bottom:1px solid var(--primary);color:var(--text);padding:5px}
+.cmd-tot{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 8px;font-size:14px}
+.cmd-tot b{font-size:22px;color:var(--primary)}
+.cmd-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cmd-btns .btn{justify-content:center;padding:12px 6px}
+/* Cobro */
+.cobro-tot{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:8px}
+.cobro-tot b{font-size:18px}
+.cobro-tot.final b{font-size:24px;color:var(--primary)}
+.cobro-res{min-height:20px;font-size:14px;margin-top:4px}
+.cobro-res .vuelto b{color:#7fd08c;font-size:18px}
+/* Capa encima de un formulario (elegir cliente) */
+.capa{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:95;display:flex;align-items:center;justify-content:center;padding:14px}
+.capa-box{width:100%;max-width:440px;max-height:calc(100vh - 28px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--primary);border-radius:12px;overflow:hidden}
+.cli-list{display:flex;flex-direction:column;gap:4px;margin-top:8px;max-height:50vh;overflow:auto}
+.cli-list button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 10px;color:var(--text);cursor:pointer}
+.cli-list button:hover{border-color:var(--primary)}
+.etq.big{font-size:14px;padding:9px 12px}
+/* Lectura de WhatsApp */
+table.lect td{vertical-align:top}
+table.lect input[type=number]{width:64px;background:var(--bg);border:0;border-bottom:1px solid var(--primary);color:var(--text);padding:6px}
+table.lect select,table.lect input:not([type]){width:100%;background:var(--bg);border:0;border-bottom:1px solid var(--primary);color:var(--text);padding:6px}
+table.lect .orig{font-size:11.5px;color:var(--text2);margin-bottom:3px;font-style:italic}
+table.lect tr.mal td{background:#4a232755}
+table.lect tr.mal select{border-bottom-color:#ff7a86}
+table.lect tr.off td{opacity:.4}
+table.lect .motivo{color:#ff9aa4;font-size:11.5px;margin-top:3px}
+.lect-datos{margin-top:10px;background:var(--card2);border-radius:8px;padding:8px 10px;font-size:13px}
+/* Cajas */
+.caja-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.caja-tabs button{display:flex;flex-direction:column;gap:3px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text2);cursor:pointer;font-size:12px;text-align:left}
+.caja-tabs button b{font-size:17px;color:var(--text)}
+.caja-tabs button.active{border-color:var(--primary);background:#4a3a28}
+.toolbar .field{margin:0}
+@media (max-width:1100px){ .cmd{grid-template-columns:130px minmax(0,1fr) 320px} }
+@media (max-width:900px){ .cmd{grid-template-columns:1fr;height:auto} .cmd-cats{flex-direction:row;flex-wrap:wrap} .cmd-cat{padding:9px 10px} .cmd-prods{max-height:none} .caja-tabs{grid-template-columns:1fr} }
 /* --- Celular / tablet --- */
 @media (max-width:760px){
   .prod .ribbon{left:84px}
@@ -294,7 +392,13 @@ table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bo
   <div class="user"><i class="bi bi-person-circle"></i><span id="userName">caja1</span></div>
   <nav>
     <button class="nav-btn active" data-view="pedidos"><i class="bi bi-display"></i>Pedidos<span class="badge" id="badgePend"></span></button>
+    <button class="nav-btn" data-view="comanda"><i class="bi bi-plus-square"></i>Comanda</button>
     <button class="nav-btn" data-view="ventas"><i class="bi bi-receipt"></i>Ventas</button>
+    <button class="nav-btn" data-view="clientes"><i class="bi bi-people"></i>Clientes</button>
+    <button class="nav-btn" data-view="compras"><i class="bi bi-cart3"></i>Compras</button>
+    <button class="nav-btn" data-view="proveedores"><i class="bi bi-truck"></i>Proveedores</button>
+    <button class="nav-btn" data-view="cajas"><i class="bi bi-cash-stack"></i>Cajas</button>
+    <button class="nav-btn" data-view="cierres"><i class="bi bi-lock"></i>Cierres</button>
     <button class="nav-btn" data-view="menu"><i class="bi bi-pencil-square"></i>Menú</button>
     <button class="nav-btn" data-view="carta"><i class="bi bi-sliders"></i>Carta</button>
     <button class="nav-btn" data-view="tienda"><i class="bi bi-shop"></i>Tienda</button>
@@ -331,9 +435,12 @@ table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bo
 
 <!-- Librería de Supabase, configuración, datos de prueba y capa de API -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=9"></script>
-<script src="js/seed.js?v=9"></script>
-<script src="js/api.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="js/seed.js?v=10"></script>
+<script>window.RIKO_CONFIG.TABLAS_EN_VIVO = ['productos', 'categorias', 'pedidos', 'config_local', 'clientes', 'cuenta_clientes', 'proveedores', 'compras', 'cuenta_proveedores', 'movimientos_caja', 'cierres'];</script>
+<script src="js/api.js?v=10"></script>
+<script src="js/lector-pedido.js?v=10"></script>
+<script src="js/pos.js?v=10"></script>
 <script>
 /* ==========================================================
    PANEL — interfaz (usa solo window.api, nunca la base directo)
@@ -361,6 +468,8 @@ const telWa = t => { let d = String(t||'').replace(/\D/g,''); if (d.length === 1
 const state = { view:'pedidos', filtroPedidos:'pendiente', filtroMenu:'', tiendaCat:'all', sonido:true, nuevos:new Set() };
 const cache = { cats:[], prods:[], peds:[], cfg: RIKO_UTIL.completarConfig({}) };
 try { state.sonido = localStorage.getItem('riko_sonido') !== '0'; } catch(e) {}
+const POS = window.rikoPOS({ $, $$, esc, money, hora, fechaHora, cache, state, toast: (h, ms) => toast(h, ms), openModal: (...a) => openModal(...a), closeModal: () => closeModal(),
+  refresh: () => refresh(), render: () => render(), go: v => go(v), itemLi: (...a) => itemLi(...a), envioLi: p => envioLi(p) });
 
 async function refresh(){
   const [cats, prods, peds, cfg] = await Promise.all([api.categorias.list(), api.productos.list(), api.pedidos.list(), api.config.get()]);
@@ -417,7 +526,7 @@ api.onStatus(s => {
 });
 
 /* ---------- Navegación ---------- */
-const TITLES = {pedidos:'Pedidos', ventas:'Ventas', menu:'Editar menú', carta:'Ajustes de la carta', tienda:'Vista de la tienda'};
+const TITLES = {pedidos:'Pedidos', comanda:'Comanda', ventas:'Ventas', clientes:'Clientes', compras:'Compras', proveedores:'Proveedores', cajas:'Control de cajas', cierres:'Consulta de cierres', menu:'Editar menú', carta:'Ajustes de la carta', tienda:'Vista de la tienda'};
 $$('.nav-btn[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
 function go(view){
   state.view = view;
@@ -428,7 +537,7 @@ function go(view){
 function render(){
   const v = state.view;
   if (v === 'pedidos') renderPedidos();
-  if (v === 'ventas')  renderVentas();
+  if (POS.views[v])    POS.views[v]();
   if (v === 'menu')    renderMenu();
   if (v === 'tienda')  renderTienda();
   if (v === 'carta')   renderAjustes();
@@ -445,8 +554,8 @@ document.addEventListener('visibilitychange', updateBadge);
 const ESTADOS_UI = ESTADOS;
 function ordenPedidos(){ try { return localStorage.getItem('riko_orden_pedidos') || state.ordenPedidos || 'nuevos'; } catch(e) { return state.ordenPedidos || 'nuevos'; } }
 function renderPedidos(){
-  $('#topActions').innerHTML = `<button class="top-btn wide" id="simBtn" title="Solo para probar: hace entrar un pedido como si viniera de la tienda"><i class="bi bi-plus-lg"></i>Simular pedido web</button>`;
-  $('#simBtn').onclick = simularPedido;
+  $('#topActions').innerHTML = `<button class="top-btn wide gold-btn" id="cmdBtn"><i class="bi bi-plus-lg"></i>Nueva comanda</button><button class="top-btn wide" id="simBtn" title="Solo para probar: hace entrar un pedido como si viniera de la tienda"><i class="bi bi-globe"></i>Simular pedido web</button>`;
+  $('#simBtn').onclick = simularPedido; $('#cmdBtn').onclick = () => go('comanda');
   const ps = cache.peds;
   const cnt = k => ps.filter(p => p.estado === k).length;
   // Orden elegido con el botón (se recuerda en esta compu o celular). Por defecto, el más nuevo arriba.
@@ -471,32 +580,36 @@ function orderCard(p){
   const listoAprox = p.confirmado_at && p.demora_min ? hora(new Date(new Date(p.confirmado_at).getTime() + p.demora_min*60000).toISOString()) : '';
   const tiempo = {
     pendiente:  `Entró ${hora(p.creado_at)} · ${hace(p.creado_at)}`,
-    confirmado: `Confirmado ${hora(p.confirmado_at)} · demora ${p.demora_min} min · listo aprox. ${listoAprox}`,
+    confirmado: p.demora_min ? `Confirmado ${hora(p.confirmado_at)} · demora ${p.demora_min} min · listo aprox. ${listoAprox}` : `Cargado ${hora(p.creado_at)} · ${hace(p.creado_at)}`,
     listo:      `Listo ${hora(p.listo_at)}`,
     cancelado:  `Cancelado ${hora(p.cancelado_at)}${p.motivo_cancelacion ? ' · ' + esc(p.motivo_cancelacion) : ''}`
   }[p.estado];
+  const wa = p.cliente.telefono ? `<a class="btn wa" href="${waHref(p)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp al cliente</a>` : '';
+  const cobrar = p.cobrado_at ? `<span class="cobrado"><i class="bi bi-check2-circle"></i>Cobrado ${money(p.total)}</span>` : `<button class="btn ok" data-act="cobrar" data-id="${p.id}"><i class="bi bi-cash-coin"></i>Cobrar</button>`;
+  const T = POS.TIPOS[p.tipo_entrega] || POS.TIPOS.retiro;
   const acciones = {
     pendiente: `<button class="btn danger" data-act="cancelar" data-id="${p.id}"><i class="bi bi-x-lg"></i>Rechazar</button>
                 <button class="btn ok" data-act="confirmar" data-id="${p.id}"><i class="bi bi-check2-circle"></i>Confirmar pedido</button>`,
-    confirmado:`<a class="btn wa" href="${waHref(p)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp al cliente</a>
-                <button class="btn danger" data-act="cancelar" data-id="${p.id}"><i class="bi bi-x-lg"></i>Cancelar</button>
-                <button class="btn gold" data-act="listo" data-id="${p.id}"><i class="bi bi-bag-check"></i>${p.tipo_entrega==='delivery'?'Listo / Enviado':'Listo para retirar'}</button>`,
-    listo:     `<a class="btn wa" href="${waHref(p)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp al cliente</a>`,
-    cancelado: `<a class="btn ghost" href="${waHref(p)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>Avisar al cliente</a>`
+    confirmado:`${wa}
+                <button class="btn danger" data-act="${p.cobrado_at || p.origen === 'local' ? 'anular' : 'cancelar'}" data-id="${p.id}"><i class="bi bi-x-lg"></i>${p.origen === 'local' ? 'Anular' : 'Cancelar'}</button>
+                ${cobrar}
+                <button class="btn gold" data-act="listo" data-id="${p.id}"><i class="bi bi-bag-check"></i>${{delivery:'Listo / Enviado', salon:'Entregado', anticipada:'Listo'}[p.tipo_entrega] || 'Listo para retirar'}</button>`,
+    listo:     `${wa}${cobrar}${p.cobrado_at ? '' : ''}`,
+    cancelado: p.cliente.telefono ? `<a class="btn ghost" href="${waHref(p)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>Avisar al cliente</a>` : ''
   }[p.estado];
   return `
   <div class="order ${nuevo}">
     <div class="order-h">
-      <span class="num">#${p.numero}</span>
+      <span class="num">#${p.numero}</span><span class="orig ${p.origen === 'web' ? 'web' : 'loc'}">${p.origen === 'web' ? 'WEB' : 'LOCAL'}</span><span class="tipo"><i class="bi ${T.icon}"></i>${T.label}${p.mesa ? ' ' + esc(p.mesa) : ''}${p.para_hora ? ' · ' + esc(p.para_hora) + ' hs' : ''}</span>
       <span class="time">${tiempo}</span>
       <span class="tag ${p.estado}">${ESTADOS_UI[p.estado].label}</span>
     </div>
     <div class="order-b">
       <div class="cli">
         <div><i class="bi bi-person"></i> <b>${esc(p.cliente.nombre)}</b>${IDIOMA_UI[p.idioma] ? `<span class="idioma" title="Usó la carta en otro idioma: respondele en ese idioma">${IDIOMA_UI[p.idioma]}</span>` : ''}</div>
-        <div><i class="bi bi-telephone"></i> ${esc(formatTel(p.cliente.telefono))}</div>
-        <div><i class="bi ${p.tipo_entrega==='delivery'?'bi-geo-alt':'bi-shop'}"></i> ${p.tipo_entrega==='delivery' ? esc(p.cliente.direccion) : 'Retira en el local'}</div>
-        <div><i class="bi bi-wallet2"></i> Paga con <select class="medio-sel" data-medio="${p.id}" title="Si el cliente pagó distinto, cambialo acá" ${p.estado==='cancelado'?'disabled':''}>${Object.entries(RIKO_LISTAS.MEDIOS_PAGO).map(([k,v]) => `<option value="${k}" ${p.medio_pago===k?'selected':''}>${v}</option>`).join('')}</select></div>
+        ${p.cliente.telefono ? `<div><i class="bi bi-telephone"></i> ${esc(formatTel(p.cliente.telefono))}</div>` : ''}
+        <div><i class="bi ${p.tipo_entrega==='delivery'?'bi-geo-alt':'bi-shop'}"></i> ${p.tipo_entrega==='delivery' ? esc(p.cliente.direccion) : p.tipo_entrega==='salon' ? 'Come en el salón' : 'Retira en el local'}</div>
+        ${p.cobrado_at ? `<div><i class="bi bi-wallet2"></i> ${[['efectivo','Efectivo'],['tarjeta','Tarjeta'],['digital','Digital'],['cuenta','A cuenta']].filter(([k]) => p.cobro[k]).map(([k,l]) => `${l} ${money(p.cobro[k])}`).join(' · ')}${p.descuento ? ` · desc. ${money(p.descuento)}` : ''}</div>` : p.origen === 'local' ? '' : `<div><i class="bi bi-wallet2"></i> Paga con <select class="medio-sel" data-medio="${p.id}" title="Si el cliente pagó distinto, cambialo acá" ${p.estado==='cancelado'?'disabled':''}>${Object.entries(RIKO_LISTAS.MEDIOS_PAGO).map(([k,v]) => `<option value="${k}" ${p.medio_pago===k?'selected':''}>${v}</option>`).join('')}</select></div>`}
         ${p.aclaraciones ? `<div class="aclar"><b>Aclaración:</b> ${esc(p.aclaraciones)}</div>` : ''}
       </div>
       <ul class="items">
@@ -513,6 +626,8 @@ function accionPedido(act, id){
   const p = cache.peds.find(x => x.id === id); if (!p) return;
   if (act === 'confirmar') return modalConfirmar(p);
   if (act === 'cancelar')  return modalCancelar(p);
+  if (act === 'cobrar')    return POS.cobrarPedido(p);
+  if (act === 'anular')    return POS.anularPedido(p);
   if (act === 'listo')     return safe(() => api.pedidos.marcarListo(id), `Pedido <b>#${p.numero}</b> marcado como listo.`);
 }
 function mensajeCliente(p){
@@ -591,32 +706,7 @@ async function simularPedido(){
 }
 
 /* ---------- VENTAS ---------- */
-function renderVentas(){
-  $('#topActions').innerHTML = `<span class="meta">${new Date().toLocaleDateString('es-AR',{weekday:'short', day:'2-digit', month:'2-digit', year:'numeric'}).toUpperCase()}</span>`;
-  const ps = cache.peds.filter(p => p.estado === 'confirmado' || p.estado === 'listo')
-                       .slice().sort((a,b) => String(b.confirmado_at).localeCompare(String(a.confirmado_at)));
-  const total = ps.reduce((s,p) => s + p.total, 0);
-  $('#main').innerHTML = `
-    <div class="panel">
-      ${ps.length ? `
-      <table class="list">
-        <thead><tr><th>Fecha / hora</th><th>Descripción</th><th>Pago</th><th>Estado</th><th class="r">Importe</th></tr></thead>
-        <tbody>${ps.map(p => `<tr class="row" data-id="${p.id}"><td>${fechaHora(p.confirmado_at)}</td><td>Pedido web #${p.numero} / ${esc(String(p.cliente.nombre).toUpperCase())}</td><td>${RIKO_LISTAS.MEDIOS_PAGO[p.medio_pago] || ''}</td><td><span class="tag ${p.estado}">${ESTADOS_UI[p.estado].corto}</span></td><td class="r">${money(p.total)}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td colspan="4">${ps.length} pedidos confirmados</td><td class="r" style="color:var(--primary)">${money(total)}</td></tr></tfoot>
-      </table>` : `<div class="empty">Nada para mostrar</div>`}
-    </div>`;
-  $$('tr.row').forEach(tr => tr.onclick = () => detalleVenta(ps.find(p => p.id === tr.dataset.id)));
-}
-function detalleVenta(p){
-  openModal(`Pedido web #${p.numero}`, `
-    <div class="two meta" style="margin-bottom:10px"><div>Ingresado:<br><b style="color:var(--text)">${fechaHora(p.creado_at)}</b></div><div>Confirmado:<br><b style="color:var(--text)">${fechaHora(p.confirmado_at)}</b></div></div>
-    <p style="text-align:center;text-transform:uppercase;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 0">${p.tipo_entrega === 'delivery' ? 'Delivery · ' + esc(p.cliente.direccion) : 'Retira en el local'}</p>
-    <ul class="items">${p.items.map(i => itemLi(i, true)).join('')}${envioLi(p)}</ul>
-    ${p.aclaraciones ? `<div class="aclar">${esc(p.aclaraciones)}</div>` : ''}
-    <p style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;border-top:1px solid var(--border);padding-top:8px"><span>Importe final:</span><span style="color:var(--primary)">${money(p.total)}</span></p>
-    <p class="meta">${esc(p.cliente.nombre)} · ${esc(formatTel(p.cliente.telefono))} · Pagó con ${RIKO_LISTAS.MEDIOS_PAGO[p.medio_pago] || 'Efectivo'}</p>
-  `, `<a class="btn wa" href="${waHref(p)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp al cliente</a>`);
-}
+// VENTAS: ahora está en js/pos.js (con cobros, descuentos y anulación).
 
 /* ---------- MENÚ (productos + stock) ---------- */
 function renderMenu(){
@@ -1035,7 +1125,8 @@ api.subscribe((ev, remoto) => {
     }
     conocidos = ids;
     // Con un formulario abierto no se redibuja de fondo, para no perder lo que se está escribiendo.
-    if ($('#modalBg').classList.contains('show')) { updateBadge(); return; }
+    if ($('#modalBg').classList.contains('show') || document.querySelector('.capa')) { updateBadge(); return; }
+    if (POS.fondo(state.view)) { updateBadge(); return; }
     render();
   }, 150);
 });
