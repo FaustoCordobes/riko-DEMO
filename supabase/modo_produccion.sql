@@ -20,3 +20,7 @@ do $$ declare t text; begin
   if to_regclass('public.clientes') is not null then drop policy if exists "demo edita clientes" on public.clientes; end if;
   if to_regclass('public.proveedores') is not null then drop policy if exists "demo edita proveedores" on public.proveedores; end if;
 end $$;
+-- Borradores de comanda (borradores.sql)
+do $$ begin
+  if to_regclass('public.borradores_comanda') is not null then drop policy if exists "demo usa borradores" on public.borradores_comanda; end if;
+end $$;
