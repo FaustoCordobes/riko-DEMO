@@ -36,6 +36,8 @@ window.rikoPOS = function (ctx) {
   const guardarCmd = () => { try { localStorage.setItem('riko_comanda', JSON.stringify(cmd)); } catch (e) {} };
   let cmdCat = null, cmdBusca = '';
   const prodDe = id => cache.prods.find(p => p.id === id);
+  // Foto del plato (si no tiene o no carga, se ve el dibujo de sushi).
+  const fotoProd = (p, cls) => `<span class="${cls}">${p && p.imagen_url ? `<img src="${esc(p.imagen_url)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('🍣'))">` : '🍣'}</span>`;
   const precioAhora = (p, cant) => RIKO_UTIL.subtotalCon(p, cant, cache.cfg);
   const lineaSub = l => { const p = prodDe(l.producto_id); return p ? precioAhora(p, l.cantidad) : 0; };
   const envioCmd = () => cmd.tipo === 'delivery' ? (cmd.costo_envio == null ? Number(cache.cfg.envio.costo || 0) : num(cmd.costo_envio)) : 0;
@@ -139,7 +141,7 @@ window.rikoPOS = function (ctx) {
     // Al buscar, primero los que empiezan con lo escrito ("nikkei" → Nikkei antes que Nigiri Nikkei).
     if (!(qn && visibles.length && !cache.prods.some(p => RIKO_LECTOR.norm(p.nombre + ' ' + (p.subcategoria || '')).includes(qn)))) visibles.sort((a, b) => (qn ? (RIKO_LECTOR.norm(a.nombre).startsWith(qn) ? 0 : 1) - (RIKO_LECTOR.norm(b.nombre).startsWith(qn) ? 0 : 1) : 0) || (a.orden - b.orden) || a.nombre.localeCompare(b.nombre));
     const prodsHTML = visibles.length ? visibles.map(p => `<button class="cmd-prod ${p.agotado ? 'agot' : ''}" data-p="${p.id}" ${p.agotado ? 'title="Agotado"' : ''}>
-        <span class="n">${esc(p.nombre)}</span><span class="pr">${money(RIKO_UTIL.precioDe(p, cache.cfg))}${p.permite_media ? ' <small>· ½ ' + money(RIKO_UTIL.mediaDe(p, cache.cfg)) + '</small>' : ''}</span>
+        ${fotoProd(p, 'ft')}<span class="tx"><span class="n">${esc(p.nombre)}</span><span class="pr">${money(RIKO_UTIL.precioDe(p, cache.cfg))}${p.permite_media ? ' <small>· ½ ' + money(RIKO_UTIL.mediaDe(p, cache.cfg)) + '</small>' : ''}</span></span>
         ${(p.opciones || []).length ? '<i class="bi bi-sliders" title="Tiene opciones"></i>' : ''}${p.agotado ? '<span class="ag">AGOTADO</span>' : ''}</button>`).join('')
       : `<div class="empty">Nada para mostrar</div>`;
     if (!todo && $('#cmdRoot')) { $('#cmdProds').innerHTML = prodsHTML; pintarPedidoCmd(); return; }
@@ -185,7 +187,7 @@ window.rikoPOS = function (ctx) {
         ${cmd.items.length ? cmd.items.map((l, i) => { const p = prodDe(l.producto_id); if (!p) return ''; const paso = p.permite_media ? 0.5 : 1; return `
           <div class="cmd-it ${p.agotado ? 'bad' : ''}">
             <div class="q"><button data-m="${i}" data-d="${-paso}">−</button><span>${fmtCant(l.cantidad)}</span><button data-m="${i}" data-d="${paso}">+</button></div>
-            <div class="nm"><b>${esc(p.nombre)}</b>${p.permite_media ? ` <small>(${l.cantidad * 10} piezas)</small>` : ''}
+            <div class="nm"><span class="nm-top">${fotoProd(p, 'ft-mini')}<b>${esc(p.nombre)}</b></span>${p.permite_media ? ` <small>(${l.cantidad * 10} piezas)</small>` : ''}
               ${l.opciones.length ? `<div class="ops">${l.opciones.map(o => `<span>${esc(o)}</span>`).join('')}</div>` : ''}
               ${(p.opciones || []).length ? `<button class="lnk" data-op="${i}">${l.opciones.length ? 'cambiar opciones' : '+ opciones'}</button>` : ''}
               <input class="nota" data-n="${i}" value="${esc(l.nota)}" placeholder="nota para cocina" maxlength="120">

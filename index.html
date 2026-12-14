@@ -303,10 +303,16 @@ tr.anulada td .tag{text-decoration:none}
 .cmd-cat.active{background:var(--primary);box-shadow:0 0 0 2px #fff3 inset}
 .cmd-mid{display:flex;flex-direction:column;gap:8px;min-height:0}
 .cmd-search{margin:0;flex:none}
-.cmd-prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;overflow:auto;align-content:start;padding-bottom:10px}
-.cmd-prod{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:78px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--text);cursor:pointer}
+.cmd-prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:auto;align-content:start;padding-bottom:10px}
+.cmd-prod{position:relative;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:78px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--text);cursor:pointer}
 .cmd-prod:hover{border-color:var(--primary)}
 .cmd-prod.flash{background:#4a3a28;border-color:var(--primary)}
+.cmd-prod .ft{width:64px;height:64px;flex:none;border-radius:8px;overflow:hidden;background:#1d1b19;display:flex;align-items:center;justify-content:center;font-size:26px}
+.cmd-prod .ft img{width:100%;height:100%;object-fit:cover;display:block}
+.cmd-prod .tx{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;align-self:stretch;padding-right:12px}
+.ft-mini{width:30px;height:30px;flex:none;border-radius:6px;overflow:hidden;background:#1d1b19;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.ft-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.cmd-it .nm-top{display:flex;align-items:center;gap:7px}
 .cmd-prod .n{font-weight:700;font-size:13.5px;line-height:1.25}
 .cmd-prod .pr{color:var(--primary);font-weight:700;font-size:13px}
 .cmd-prod .pr small{color:var(--text2);font-weight:400}
@@ -450,7 +456,7 @@ table.lect .motivo{color:#ff9aa4;font-size:11.5px;margin-top:3px}
 <script>window.RIKO_CONFIG.TABLAS_EN_VIVO = ['productos', 'categorias', 'pedidos', 'config_local', 'clientes', 'cuenta_clientes', 'proveedores', 'compras', 'cuenta_proveedores', 'movimientos_caja', 'cierres', 'borradores_comanda'];</script>
 <script src="js/api.js?v=11"></script>
 <script src="js/lector-pedido.js?v=11"></script>
-<script src="js/pos.js?v=11"></script>
+<script src="js/pos.js?v=12"></script>
 <script>
 /* ==========================================================
    PANEL — interfaz (usa solo window.api, nunca la base directo)
