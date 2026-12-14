@@ -197,6 +197,7 @@
       // El sistema de caja necesita la base compartida (Supabase).
       pos: sinBase(['crearComanda', 'cobrar', 'anular', 'pedidosCobrados', 'pedidosSinCobrar']),
       clientes: sinBase(['list', 'create', 'update', 'remove', 'cuenta', 'cobranza']),
+      borradores: Object.assign(sinBase(['guardar', 'borrar']), { async list() { return []; } }),
       proveedores: sinBase(['list', 'create', 'update', 'remove', 'cuenta', 'pago']),
       compras: sinBase(['list', 'create']),
       cajas: sinBase(['list', 'abiertos', 'movimientos', 'movimiento', 'cerrar', 'cierres']),
@@ -395,6 +396,15 @@
         async pedidosSinCobrar() {
           return chk(await sb.from('pedidos').select('*, detalle_pedidos(*)').is('cobrado_at', null).in('estado', ['confirmado', 'listo']).order('creado_at', { ascending: false }).limit(300)).map(toPedido);
         }
+      },
+      borradores: {
+        async list() { return chk(await sb.from('borradores_comanda').select('*').order('actualizado_at', { ascending: false }).limit(100)).map(b => Object.assign(b, { total: Number(b.total) })); },
+        async guardar(id, datos, resumen, total) {
+          const fila = { datos, resumen: String(resumen || '').slice(0, 200), total: Number(total) || 0, actualizado_at: now() };
+          if (id) { const r = chk(await sb.from('borradores_comanda').update(fila).eq('id', id).select()); if (r && r.length) return r[0]; }
+          return chk(await sb.from('borradores_comanda').insert(fila).select().single());
+        },
+        async borrar(id) { chk(await sb.from('borradores_comanda').delete().eq('id', id)); }
       },
       clientes: {
         async list() { return chk(await sb.from('v_clientes').select('*').order('nombre')).map(c => Object.assign(c, { saldo: Number(c.saldo) })); },

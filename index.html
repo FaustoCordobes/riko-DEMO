@@ -269,6 +269,16 @@ table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bo
 .top-date{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 8px;color-scheme:dark}
 .order-h .orig{font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 6px;letter-spacing:.5px}
 .order-h .orig.web{background:#2d4a6b;color:#cfe3ff}.order-h .orig.loc{background:#4a3a28;color:#f3c58f}
+.order-h .orig.falta{background:#6b4a1d;color:#ffd79a}
+.pill.falta{border-color:#c88a45}
+.pill.falta .n{background:#6b4a1d;color:#ffd79a}
+.order.borrador{border-style:dashed;border-color:var(--primary)}
+.falta-tag{font-size:11px;background:#6b4a1d;color:#ffd79a;border-radius:5px;padding:1px 6px;margin-left:6px;letter-spacing:0}
+.pegar-box{display:flex;flex-direction:column;gap:8px;padding:10px 2px}
+.pegar-box label{font-weight:700;color:var(--primary);font-size:13.5px;display:flex;gap:6px;align-items:center}
+.pegar-box textarea{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--primary);border-radius:8px;color:var(--text);padding:9px;font-size:14px;resize:vertical;outline:none}
+.pegar-box .btn{justify-content:center;padding:11px}
+.pegar-box .meta{text-align:center;margin:0}
 .order-h .tipo{font-size:12px;color:var(--text2);display:inline-flex;gap:4px;align-items:center}
 .cobrado{display:inline-flex;align-items:center;gap:5px;color:#7fd08c;font-weight:700;font-size:13px;padding:0 6px}
 .btn.mini{padding:5px 10px;font-size:12px}
@@ -437,10 +447,10 @@ table.lect .motivo{color:#ff9aa4;font-size:11.5px;margin-top:3px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=10"></script>
 <script src="js/seed.js?v=10"></script>
-<script>window.RIKO_CONFIG.TABLAS_EN_VIVO = ['productos', 'categorias', 'pedidos', 'config_local', 'clientes', 'cuenta_clientes', 'proveedores', 'compras', 'cuenta_proveedores', 'movimientos_caja', 'cierres'];</script>
-<script src="js/api.js?v=10"></script>
-<script src="js/lector-pedido.js?v=10"></script>
-<script src="js/pos.js?v=10"></script>
+<script>window.RIKO_CONFIG.TABLAS_EN_VIVO = ['productos', 'categorias', 'pedidos', 'config_local', 'clientes', 'cuenta_clientes', 'proveedores', 'compras', 'cuenta_proveedores', 'movimientos_caja', 'cierres', 'borradores_comanda'];</script>
+<script src="js/api.js?v=11"></script>
+<script src="js/lector-pedido.js?v=11"></script>
+<script src="js/pos.js?v=11"></script>
 <script>
 /* ==========================================================
    PANEL — interfaz (usa solo window.api, nunca la base directo)
@@ -472,8 +482,9 @@ const POS = window.rikoPOS({ $, $$, esc, money, hora, fechaHora, cache, state, t
   refresh: () => refresh(), render: () => render(), go: v => go(v), itemLi: (...a) => itemLi(...a), envioLi: p => envioLi(p) });
 
 async function refresh(){
-  const [cats, prods, peds, cfg] = await Promise.all([api.categorias.list(), api.productos.list(), api.pedidos.list(), api.config.get()]);
-  Object.assign(cache, {cats, prods, peds, cfg});
+  const [cats, prods, peds, cfg, borradores] = await Promise.all([api.categorias.list(), api.productos.list(), api.pedidos.list(), api.config.get(),
+    api.borradores.list().catch(e => { console.warn('Borradores no disponibles (falta correr borradores.sql):', e.message); return []; })]);
+  Object.assign(cache, {cats, prods, peds, cfg, borradores});
 }
 async function safe(fn, okMsg){
   try { const r = await fn(); if (okMsg) toast(okMsg); await refresh(); render(); return r; }
@@ -529,6 +540,8 @@ api.onStatus(s => {
 const TITLES = {pedidos:'Pedidos', comanda:'Comanda', ventas:'Ventas', clientes:'Clientes', compras:'Compras', proveedores:'Proveedores', cajas:'Control de cajas', cierres:'Consulta de cierres', menu:'Editar menú', carta:'Ajustes de la carta', tienda:'Vista de la tienda'};
 $$('.nav-btn[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
 function go(view){
+  // Si hay una comanda a medio armar, primero se pregunta si se elimina o se guarda en "Falta armar".
+  if (view !== state.view && POS.salir(() => go(view))) return;
   state.view = view;
   $$('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   $('#viewTitle').textContent = TITLES[view];
@@ -560,19 +573,22 @@ function renderPedidos(){
   const cnt = k => ps.filter(p => p.estado === k).length;
   // Orden elegido con el botón (se recuerda en esta compu o celular). Por defecto, el más nuevo arriba.
   const nuevosArriba = ordenPedidos() === 'nuevos';
+  const borr = state.filtroPedidos === 'borrador';
   const lista = ps.filter(p => p.estado === state.filtroPedidos).slice()
                   .sort((a,b) => (String(a.creado_at).localeCompare(String(b.creado_at)) || (a.numero - b.numero)) * (nuevosArriba ? -1 : 1));
   $('#main').innerHTML = `
     <div class="panel">
       <div class="pills">
+        <button class="pill falta ${borr ? 'active' : ''}" data-f="borrador" title="Comandas que quedaron a medio armar">Falta armar<span class="n">${(cache.borradores || []).length}</span></button>
         ${Object.keys(ESTADOS_UI).map(k => `<button class="pill ${state.filtroPedidos===k?'active':''}" data-f="${k}">${ESTADOS_UI[k].corto}<span class="n">${cnt(k)}</span></button>`).join('')}
         <button class="pill orden-btn" id="ordenBtn" title="Cambiar el orden de los pedidos (esta pantalla lo recuerda)"><i class="bi ${nuevosArriba ? 'bi-sort-down' : 'bi-sort-up'}"></i>${nuevosArriba ? 'Más nuevos arriba' : 'Más viejos arriba'}</button>
       </div>
-      ${lista.length ? lista.map(orderCard).join('') : `<div class="empty">No hay pedidos ${ESTADOS_UI[state.filtroPedidos].corto.toLowerCase()}</div>`}
+      ${borr ? POS.htmlBorradores() : lista.length ? lista.map(orderCard).join('') : `<div class="empty">No hay pedidos ${ESTADOS_UI[state.filtroPedidos].corto.toLowerCase()}</div>`}
     </div>`;
   $$('.pill[data-f]').forEach(b => b.onclick = () => { state.filtroPedidos = b.dataset.f; renderPedidos(); });
   $('#ordenBtn').onclick = () => { try { localStorage.setItem('riko_orden_pedidos', nuevosArriba ? 'viejos' : 'nuevos'); } catch(e) { state.ordenPedidos = nuevosArriba ? 'viejos' : 'nuevos'; } renderPedidos(); };
   $$('[data-act]').forEach(b => b.onclick = () => accionPedido(b.dataset.act, b.dataset.id));
+  if (borr) POS.activarBorradores();
   $$('select[data-medio]').forEach(s => s.onchange = () => safe(() => api.pedidos.setMedioPago(s.dataset.medio, s.value), 'Medio de pago actualizado.'));
 }
 function orderCard(p){

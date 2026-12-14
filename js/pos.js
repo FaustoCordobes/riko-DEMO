@@ -30,7 +30,7 @@ window.rikoPOS = function (ctx) {
   /* =================================================================
      COMANDA RÁPIDA
      ================================================================= */
-  const VACIA = () => ({ tipo: 'salon', nombre: '', mesa: '', telefono: '', direccion: '', para_hora: '', cliente_id: null, aclaraciones: '', costo_envio: null, items: [] });
+  const VACIA = () => ({ borrador_id: null, tipo: 'salon', nombre: '', mesa: '', telefono: '', direccion: '', para_hora: '', cliente_id: null, aclaraciones: '', costo_envio: null, items: [] });
   let cmd = VACIA();
   try { const g = JSON.parse(localStorage.getItem('riko_comanda') || 'null'); if (g && Array.isArray(g.items)) cmd = Object.assign(VACIA(), g); } catch (e) {}
   const guardarCmd = () => { try { localStorage.setItem('riko_comanda', JSON.stringify(cmd)); } catch (e) {} };
@@ -53,15 +53,80 @@ window.rikoPOS = function (ctx) {
 
   function renderComanda() {
     if (!$('#cmdRoot')) { cmdCat = cmdCat || (cache.cats[0] && cache.cats[0].id); }
-    $('#topActions').innerHTML = `
-      <button class="top-btn wide" id="pegarBtn" title="Pegar el mensaje de WhatsApp y que la app lea los productos"><i class="bi bi-whatsapp"></i>Pegar lista de WhatsApp</button>
-      <button class="top-btn wide" id="vaciarBtn" title="Empezar una comanda nueva"><i class="bi bi-trash3"></i>Vaciar</button>`;
-    $('#pegarBtn').onclick = modalPegar;
-    $('#vaciarBtn').onclick = () => { if (!cmd.items.length || confirmarVaciar()) { cmd = VACIA(); guardarCmd(); pintarComanda(true); } };
+    pintarBarraCmd();
     pintarComanda(true);
   }
+  function pintarBarraCmd() {
+    $('#topActions').innerHTML = `
+      <button class="top-btn wide" id="otraBtn" title="Guarda esta comanda en 'Falta armar' y empieza una nueva" ${cmd.items.length ? '' : 'disabled'}><i class="bi bi-bookmark-plus"></i>Guardar y empezar otra</button>
+      <button class="top-btn wide" id="vaciarBtn" title="Eliminar la comanda que estás armando"><i class="bi bi-trash3"></i>Eliminar</button>`;
+    $('#otraBtn').onclick = async () => { if (await guardarBorrador()) pintarComanda(true); };
+    $('#vaciarBtn').onclick = () => { if (!cmd.items.length && !cmd.borrador_id) return; if (confirmarVaciar()) eliminarEnCurso().then(() => pintarComanda(true)); };
+  }
+
+  /* ---------- Comandas a medio armar ("Falta armar") ---------- */
+  const enCurso = () => cmd.items.length > 0;
+  const resumenCmd = c => { const t = TIPOS[c.tipo] || {}; const quien = [c.mesa ? 'Mesa ' + c.mesa : '', c.nombre].filter(Boolean).join(' · ');
+    const n = c.items.reduce((a, l) => a + l.cantidad, 0); return `${t.label || ''}${quien ? ' · ' + quien : ''} · ${fmtCant(n)} producto${n === 1 ? '' : 's'}`; };
+  async function guardarBorrador() {
+    if (!enCurso()) return true;
+    try {
+      const datos = JSON.parse(JSON.stringify(cmd)); delete datos.borrador_id;
+      const r = await api.borradores.guardar(cmd.borrador_id, datos, resumenCmd(cmd), totalCmd());
+      toast(`<i class="bi bi-bookmark-check"></i> Guardada en <b>Pedidos → Falta armar</b> (#B${r.id}).`);
+      cmd = VACIA(); guardarCmd(); await refresh().catch(() => {}); return true;
+    } catch (e) { err(e); return false; }
+  }
+  async function eliminarEnCurso() {
+    const id = cmd.borrador_id;
+    cmd = VACIA(); guardarCmd();
+    if (id) { try { await api.borradores.borrar(id); await refresh(); } catch (e) { err(e); } }
+    toast('Comanda eliminada.', 3000);
+  }
+  // Antes de ir a otra pantalla con una comanda a medio armar: eliminar o guardar en "Falta armar".
+  function preguntarSalida(continuar) {
+    openModal('Tenés un pedido en preparación', `
+      <p style="margin-top:0"><b>${esc(resumenCmd(cmd))}</b> · ${money(totalCmd())}</p>
+      <p class="meta">Si lo guardás, queda en <b>Pedidos → Falta armar</b> para terminarlo después, desde este u otro equipo.</p>`,
+      `<button class="btn ghost" data-close>Seguir armando</button>
+       <button class="btn danger" id="salEli"><i class="bi bi-trash3"></i>Eliminar pedido en preparación</button>
+       <button class="btn gold" id="salGua"><i class="bi bi-bookmark-plus"></i>Guardar como pedido que falta armar</button>`);
+    $('#salEli').onclick = async () => { $('#salEli').disabled = true; await eliminarEnCurso(); cerrarYSeguir(continuar); };
+    $('#salGua').onclick = async () => { $('#salGua').disabled = true; if (await guardarBorrador()) cerrarYSeguir(continuar); else $('#salGua').disabled = false; };
+  }
+  function cerrarYSeguir(continuar) { $('#modalBg').classList.remove('show'); $('#modal').innerHTML = ''; continuar(); }
+  async function abrirBorrador(b) {
+    if (enCurso() && cmd.borrador_id !== b.id && !(await guardarBorrador())) return;
+    cmd = Object.assign(VACIA(), b.datos || {}, { borrador_id: b.id }); guardarCmd();
+    go('comanda');
+  }
+  function borrarBorrador(b) {
+    openModal('Eliminar pedido sin terminar', `<p>¿Eliminar <b>${esc(b.resumen)}</b> (${money(b.total)})? No se puede deshacer.</p>`,
+      `<button class="btn ghost" data-close>Volver</button><button class="btn danger" id="bbOk"><i class="bi bi-trash3"></i>Eliminar</button>`);
+    $('#bbOk').onclick = async () => { $('#bbOk').disabled = true; try { await api.borradores.borrar(b.id); if (cmd.borrador_id === b.id) { cmd = VACIA(); guardarCmd(); } toast('Pedido sin terminar eliminado.'); closeModal(); } catch (e) { err(e); $('#bbOk').disabled = false; } };
+  }
+  function tarjetaBorrador(b) {
+    const d = b.datos || {}, t = TIPOS[d.tipo] || {};
+    const items = (d.items || []).map(l => { const p = prodDe(l.producto_id); return `<li><span>${fmtCant(l.cantidad)} × ${esc(p ? p.nombre : 'Producto #' + l.producto_id)}${(l.opciones || []).length ? `<br><span class="opc">${esc(l.opciones.join(', '))}</span>` : ''}${l.nota ? `<span class="nota">↳ ${esc(l.nota)}</span>` : ''}</span></li>`; }).join('');
+    return `<div class="order borrador">
+      <div class="order-h"><span class="num">#B${b.id}</span><span class="orig falta">FALTA ARMAR</span><span class="tipo"><i class="bi ${t.icon || 'bi-bag'}"></i>${t.label || ''}${d.mesa ? ' ' + esc(d.mesa) : ''}</span><span class="time">Guardado ${hora(b.actualizado_at)} · ${fechaHora(b.actualizado_at).slice(0, 10)}</span></div>
+      <div class="order-b"><div class="cli">${d.nombre ? `<div><i class="bi bi-person"></i> <b>${esc(d.nombre)}</b></div>` : ''}${d.telefono ? `<div><i class="bi bi-telephone"></i> ${esc(d.telefono)}</div>` : ''}${d.direccion && d.tipo === 'delivery' ? `<div><i class="bi bi-geo-alt"></i> ${esc(d.direccion)}</div>` : ''}${d.aclaraciones ? `<div class="aclar">${esc(d.aclaraciones)}</div>` : ''}</div>
+        <ul class="items">${items || '<li>Sin productos</li>'}</ul></div>
+      <div class="order-f"><div class="total">Total aprox.: <span>${money(b.total)}</span></div>
+        <button class="btn danger" data-bdel="${b.id}"><i class="bi bi-trash3"></i>Eliminar</button>
+        <button class="btn gold" data-babr="${b.id}"><i class="bi bi-pencil-square"></i>Terminar de armar</button></div>
+    </div>`;
+  }
+  function htmlBorradores() {
+    const bs = cache.borradores || [];
+    return bs.length ? bs.map(tarjetaBorrador).join('') : `<div class="empty">No hay pedidos sin terminar.<br><br><span class="meta">Cuando estés armando una comanda y tengas que atender otra, tocá <b>Guardar y empezar otra</b>.</span></div>`;
+  }
+  function activarBorradores() {
+    $$('[data-babr]').forEach(b => b.onclick = () => abrirBorrador((cache.borradores || []).find(x => x.id === +b.dataset.babr)));
+    $$('[data-bdel]').forEach(b => b.onclick = () => borrarBorrador((cache.borradores || []).find(x => x.id === +b.dataset.bdel)));
+  }
   let vaciarArmado = 0;
-  function confirmarVaciar() { if (Date.now() - vaciarArmado < 3000) return true; vaciarArmado = Date.now(); toast('Tocá <b>Vaciar</b> otra vez para borrar la comanda.', 3000); return false; }
+  function confirmarVaciar() { if (Date.now() - vaciarArmado < 3000) return true; vaciarArmado = Date.now(); toast('Tocá <b>Eliminar</b> otra vez para borrar la comanda que estás armando.', 3000); return false; }
 
   function pintarComanda(todo) {
     const cats = cache.cats;
@@ -69,8 +134,10 @@ window.rikoPOS = function (ctx) {
       ? cache.prods.filter(p => RIKO_LECTOR.norm(p.nombre + ' ' + (p.subcategoria || '')).includes(RIKO_LECTOR.norm(cmdBusca.trim())))
       : cache.prods.filter(p => p.id_categoria === cmdCat);
     const qn = RIKO_LECTOR.norm(cmdBusca.trim());
+    // Si no hay coincidencia exacta, se usa el mismo lector de WhatsApp ("coca" → Gaseosas, "philadelpia" → Philadelphia).
+    if (qn && !visibles.length) { const it = RIKO_LECTOR.leer(cmdBusca, cache.prods).items[0]; if (it) visibles.push(...[it.producto_id, ...it.candidatos].filter((x, i, a) => x && a.indexOf(x) === i).map(prodDe).filter(Boolean)); }
     // Al buscar, primero los que empiezan con lo escrito ("nikkei" → Nikkei antes que Nigiri Nikkei).
-    visibles.sort((a, b) => (qn ? (RIKO_LECTOR.norm(a.nombre).startsWith(qn) ? 0 : 1) - (RIKO_LECTOR.norm(b.nombre).startsWith(qn) ? 0 : 1) : 0) || (a.orden - b.orden) || a.nombre.localeCompare(b.nombre));
+    if (!(qn && visibles.length && !cache.prods.some(p => RIKO_LECTOR.norm(p.nombre + ' ' + (p.subcategoria || '')).includes(qn)))) visibles.sort((a, b) => (qn ? (RIKO_LECTOR.norm(a.nombre).startsWith(qn) ? 0 : 1) - (RIKO_LECTOR.norm(b.nombre).startsWith(qn) ? 0 : 1) : 0) || (a.orden - b.orden) || a.nombre.localeCompare(b.nombre));
     const prodsHTML = visibles.length ? visibles.map(p => `<button class="cmd-prod ${p.agotado ? 'agot' : ''}" data-p="${p.id}" ${p.agotado ? 'title="Agotado"' : ''}>
         <span class="n">${esc(p.nombre)}</span><span class="pr">${money(RIKO_UTIL.precioDe(p, cache.cfg))}${p.permite_media ? ' <small>· ½ ' + money(RIKO_UTIL.mediaDe(p, cache.cfg)) + '</small>' : ''}</span>
         ${(p.opciones || []).length ? '<i class="bi bi-sliders" title="Tiene opciones"></i>' : ''}${p.agotado ? '<span class="ag">AGOTADO</span>' : ''}</button>`).join('')
@@ -100,11 +167,12 @@ window.rikoPOS = function (ctx) {
 
   function pintarPedidoCmd() {
     const box = $('#cmdPed'); if (!box) return;
+    if ($('#otraBtn')) $('#otraBtn').disabled = !cmd.items.length;
     const foco = document.activeElement && document.activeElement.id;
     const cli = cmd.cliente_id ? (pos.clientes.find(c => c.id === cmd.cliente_id) || { nombre: 'Cliente #' + cmd.cliente_id }) : null;
     const rollsMal = (() => { const r = cmd.items.filter(l => (prodDe(l.producto_id) || {}).permite_media).reduce((s, l) => s + l.cantidad, 0); return r > 0 && r < 1; })();
     box.innerHTML = `
-      <div class="cmd-h">NUEVO PEDIDO</div>
+      <div class="cmd-h">${cmd.borrador_id ? `TERMINAR PEDIDO <span class="falta-tag">#B${cmd.borrador_id} · falta armar</span>` : 'NUEVO PEDIDO'}</div>
       <div class="seg4">${Object.entries(TIPOS).map(([k, v]) => `<button data-tipo="${k}" class="${cmd.tipo === k ? 'active' : ''}"><i class="bi ${v.icon}"></i>${v.label}</button>`).join('')}</div>
       <div class="cmd-datos">
         ${cmd.tipo === 'salon' ? `<div class="two"><div class="field"><label>Mesa</label><input id="cMesa" value="${esc(cmd.mesa)}" maxlength="10" inputmode="numeric"></div><div class="field"><label>Nombre (opcional)</label><input id="cNom" value="${esc(cmd.nombre)}" maxlength="60"></div></div>`
@@ -123,8 +191,13 @@ window.rikoPOS = function (ctx) {
               <input class="nota" data-n="${i}" value="${esc(l.nota)}" placeholder="nota para cocina" maxlength="120">
               ${p.agotado ? '<div class="warn">Agotado: sacalo de la comanda</div>' : ''}</div>
             <div class="st">${money(lineaSub(l))}</div>
-          </div>`; }).join('') : `<div class="empty" style="padding:20px 8px">Tocá los platos para sumarlos,<br>o pegá una lista de WhatsApp.</div>`}
+          </div>`; }).join('') : `<div class="pegar-box">
+            <label for="cPegar"><i class="bi bi-chat-left-text"></i> Pegá acá lo que pidió el cliente</label>
+            <textarea id="cPegar" rows="6" placeholder="Copiá el mensaje tal cual, por ejemplo:&#10;2 phila&#10;1 nikkei sin tacc&#10;medio california&#10;Dirección: Elordi 345"></textarea>
+            <button class="btn gold" id="cArmar"><i class="bi bi-magic"></i>Armar comanda con este texto</button>
+            <p class="meta">O tocá los platos de la izquierda para sumarlos.</p></div>`}
       </div>
+      ${cmd.items.length ? `<button class="lnk" id="cPegarMas" style="margin-top:6px"><i class="bi bi-chat-left-text"></i> Pegar más productos desde un texto</button>` : ''}
       ${rollsMal ? `<div class="warn" style="margin:6px 0">Los rolls van de 1 entero como mínimo (después de a ½).</div>` : ''}
       ${cmd.tipo === 'delivery' ? `<div class="cmd-env"><span><i class="bi bi-scooter"></i> Envío</span><input id="cEnv" value="${cmd.costo_envio == null ? Number(cache.cfg.envio.costo || 0) : esc(cmd.costo_envio)}" inputmode="numeric"></div>` : ''}
       <div class="field" style="margin:8px 0 0"><input id="cAcl" value="${esc(cmd.aclaraciones)}" placeholder="Aclaración del pedido (opcional)" maxlength="300"></div>
@@ -147,6 +220,12 @@ window.rikoPOS = function (ctx) {
     if ($('#cCli')) $('#cCli').onclick = () => elegirCliente(c => { cmd.cliente_id = c.id; if (!cmd.nombre) cmd.nombre = c.nombre; if (!cmd.telefono && c.telefono) cmd.telefono = c.telefono.replace(/\D/g, ''); if (!cmd.direccion && c.direccion) cmd.direccion = c.direccion; guardarCmd(); pintarPedidoCmd(); });
     if ($('#cCliX')) $('#cCliX').onclick = () => { cmd.cliente_id = null; guardarCmd(); pintarPedidoCmd(); };
     $('#cGuardar').onclick = () => guardarComanda(null);
+    if ($('#cArmar')) {
+      $('#cPegar').value = textoPegado;
+      $('#cPegar').oninput = () => { textoPegado = $('#cPegar').value; };
+      $('#cArmar').onclick = () => { const t = $('#cPegar').value; if (!t.trim()) { $('#cPegar').focus(); return; } leerTexto(t); };
+    }
+    if ($('#cPegarMas')) $('#cPegarMas').onclick = modalPegar;
     $('#cCobrar').onclick = () => modalCobro({ total: totalCmd(), titulo: 'Cobrar comanda', cliente_id: cmd.cliente_id, onOk: c => guardarComanda(c) });
   }
 
@@ -167,6 +246,7 @@ window.rikoPOS = function (ctx) {
     guardando = true;
     try {
       const r = await api.pos.crearComanda(payloadCmd(cobro));
+      if (cmd.borrador_id) await api.borradores.borrar(cmd.borrador_id).catch(e => console.warn('No se pudo borrar el borrador', e));
       toast(`<i class="bi bi-check2-circle"></i> Comanda <b>#${r.numero}</b> ${cobro ? 'cobrada y ' : ''}enviada a cocina · ${money(r.total)}`);
       cmd = VACIA(); guardarCmd(); await refresh().catch(() => {});
       if ($('#modalBg').classList.contains('show')) closeModal();
@@ -192,6 +272,15 @@ window.rikoPOS = function (ctx) {
   }
 
   /* ---------- Pegar lista de WhatsApp ---------- */
+  let textoPegado = '';
+  // Lee el texto y muestra lo que entendió para que lo confirmen antes de pasarlo a la comanda.
+  function leerTexto(t) {
+    const r = RIKO_LECTOR.leer(t, cache.prods);
+    if (!r.items.length) { toast('No encontramos productos en el texto. Probá con una línea por plato, ej: "2 philadelphia".'); return; }
+    openModal('Revisá el pedido antes de armarlo', `<p class="meta" style="margin-top:0">Esto es lo que entendimos. Corregí lo que esté en rojo y confirmá.</p><div id="wRes"></div>`,
+      `<span></span>`, true);
+    mostrarLectura(r, () => { textoPegado = ''; });
+  }
   function modalPegar() {
     openModal('Pegar lista de WhatsApp', `
       <p class="meta" style="margin-top:0">Copiá el mensaje del cliente y pegalo acá. La app busca los platos y las cantidades; lo que no entienda te lo marca en rojo para elegirlo.</p>
@@ -206,7 +295,7 @@ window.rikoPOS = function (ctx) {
       mostrarLectura(r);
     };
   }
-  function mostrarLectura(r) {
+  function mostrarLectura(r, alPasar) {
     const opts = sel => cache.cats.map(c => { const ps = cache.prods.filter(p => p.id_categoria === c.id); return ps.length ? `<optgroup label="${esc(c.nombre)}">${ps.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.nombre)}${p.agotado ? ' (agotado)' : ''}</option>`).join('')}</optgroup>` : ''; }).join('');
     const filas = r.items;
     const pintar = () => {
@@ -233,10 +322,11 @@ window.rikoPOS = function (ctx) {
       $$('[data-wo]').forEach(el => el.onchange = () => { const it = filas[+el.dataset.wo]; it.opciones = el.checked ? [...new Set([...it.opciones, el.value])] : it.opciones.filter(o => o !== el.value); });
       $$('[data-wn]').forEach(el => el.oninput = () => { filas[+el.dataset.wn].nota = el.value; });
       $$('[data-wx]').forEach(el => el.onclick = () => { const it = filas[+el.dataset.wx]; it.quitar = !it.quitar; pintar(); });
-      $('#wVolver').onclick = modalPegar;
+      $('#wVolver').onclick = alPasar ? closeModal : modalPegar;
+      if (alPasar) $('#wVolver').textContent = 'Volver a editar el texto';
       const pasar = reemplazar => {
         for (const it of filas) { if (it.quitar || !it.producto_id) continue; const p = prodDe(it.producto_id); if (it.cantidad % 1 && !p.permite_media) { toast(`<b>${esc(p.nombre)}</b> no se vende por mitades.`); return; } }
-        if (reemplazar) cmd = VACIA();
+        if (reemplazar) { const bid = cmd.borrador_id; cmd = VACIA(); cmd.borrador_id = bid; }
         filas.filter(it => !it.quitar && it.producto_id).forEach(it => sumarProducto(prodDe(it.producto_id), it.cantidad, it.opciones, (it.nota || '').trim()));
         if ($('#wDatos') && $('#wDatos').checked) {
           const d = r.datos;
@@ -244,6 +334,7 @@ window.rikoPOS = function (ctx) {
           if (d.nombre) cmd.nombre = d.nombre; if (d.telefono) cmd.telefono = d.telefono; if (d.direccion) cmd.direccion = d.direccion;
           if (d.aclaraciones) cmd.aclaraciones = d.aclaraciones;
         } else if (reemplazar && cmd.tipo === 'salon') cmd.tipo = 'retiro';
+        if (alPasar) alPasar();
         guardarCmd(); closeModal(); if (state.view !== 'comanda') go('comanda');
         toast('Lista cargada en la comanda: revisala y tocá <b>A cocina</b> o <b>Cobrar ahora</b>.');
       };
@@ -710,7 +801,9 @@ window.rikoPOS = function (ctx) {
     views: { comanda: renderComanda, ventas: renderVentas, clientes: renderClientes, proveedores: renderProveedores, compras: renderCompras, cajas: renderCajas, cierres: renderCierres },
     // Redibujo de fondo (llega un cambio en vivo): la comanda conserva lo que se está cargando.
     fondo(view) { if (view === 'comanda' && $('#cmdRoot')) { pintarComanda(false); return true; } return false; },
-    cobrarPedido, anularPedido, TIPOS,
+    cobrarPedido, anularPedido, TIPOS, htmlBorradores, activarBorradores,
+    // Al ir a otra pantalla con una comanda a medio armar, pregunta qué hacer. Devuelve true si frenó la navegación.
+    salir(continuar) { if (state.view === 'comanda' && enCurso()) { preguntarSalida(continuar); return true; } return false; },
     limpiarRaices() { ['ventasRoot', 'cliRoot', 'provRoot', 'compRoot', 'cajaRoot', 'cierreRoot'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); }); }
   };
 };
