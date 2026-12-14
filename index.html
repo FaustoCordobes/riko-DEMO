@@ -274,11 +274,12 @@ table.list tfoot td{font-weight:700;border-top:2px solid var(--border);border-bo
 .pill.falta .n{background:#6b4a1d;color:#ffd79a}
 .order.borrador{border-style:dashed;border-color:var(--primary)}
 .falta-tag{font-size:11px;background:#6b4a1d;color:#ffd79a;border-radius:5px;padding:1px 6px;margin-left:6px;letter-spacing:0}
-.pegar-box{display:flex;flex-direction:column;gap:8px;padding:10px 2px}
+.pegar-box{display:flex;flex-direction:column;gap:8px;padding:10px 2px;flex-shrink:0;border-bottom:1px solid var(--border)}
 .pegar-box label{font-weight:700;color:var(--primary);font-size:13.5px;display:flex;gap:6px;align-items:center}
 .pegar-box textarea{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--primary);border-radius:8px;color:var(--text);padding:9px;font-size:14px;resize:vertical;outline:none}
 .pegar-box .btn{justify-content:center;padding:11px}
 .pegar-box .meta{text-align:center;margin:0}
+.cmd-vacio{text-align:center;margin:14px 8px}
 .order-h .tipo{font-size:12px;color:var(--text2);display:inline-flex;gap:4px;align-items:center}
 .cobrado{display:inline-flex;align-items:center;gap:5px;color:#7fd08c;font-weight:700;font-size:13px;padding:0 6px}
 .btn.mini{padding:5px 10px;font-size:12px}
@@ -456,7 +457,7 @@ table.lect .motivo{color:#ff9aa4;font-size:11.5px;margin-top:3px}
 <script>window.RIKO_CONFIG.TABLAS_EN_VIVO = ['productos', 'categorias', 'pedidos', 'config_local', 'clientes', 'cuenta_clientes', 'proveedores', 'compras', 'cuenta_proveedores', 'movimientos_caja', 'cierres', 'borradores_comanda'];</script>
 <script src="js/api.js?v=11"></script>
 <script src="js/lector-pedido.js?v=11"></script>
-<script src="js/pos.js?v=12"></script>
+<script src="js/pos.js?v=13"></script>
 <script>
 /* ==========================================================
    PANEL — interfaz (usa solo window.api, nunca la base directo)

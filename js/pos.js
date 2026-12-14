@@ -193,13 +193,13 @@ window.rikoPOS = function (ctx) {
               <input class="nota" data-n="${i}" value="${esc(l.nota)}" placeholder="nota para cocina" maxlength="120">
               ${p.agotado ? '<div class="warn">Agotado: sacalo de la comanda</div>' : ''}</div>
             <div class="st">${money(lineaSub(l))}</div>
-          </div>`; }).join('') : `<div class="pegar-box">
-            <label for="cPegar"><i class="bi bi-chat-left-text"></i> Pegá acá lo que pidió el cliente</label>
-            <textarea id="cPegar" rows="6" placeholder="Copiá el mensaje tal cual, por ejemplo:&#10;2 phila&#10;1 nikkei sin tacc&#10;medio california&#10;Dirección: Elordi 345"></textarea>
-            <button class="btn gold" id="cArmar"><i class="bi bi-magic"></i>Armar comanda con este texto</button>
-            <p class="meta">O tocá los platos de la izquierda para sumarlos.</p></div>`}
+          </div>`; }).join('') : `<p class="meta cmd-vacio">Todavía no hay productos. Tocá los platos de la izquierda o pegá el mensaje del cliente acá abajo.</p>`}
       </div>
-      ${cmd.items.length ? `<button class="lnk" id="cPegarMas" style="margin-top:6px"><i class="bi bi-chat-left-text"></i> Pegar más productos desde un texto</button>` : ''}
+      <div class="pegar-box">
+        <label for="cPegar"><i class="bi bi-chat-left-text"></i> ${cmd.items.length ? 'Pegá acá más productos del cliente' : 'Pegá acá lo que pidió el cliente'}</label>
+        <textarea id="cPegar" rows="6" placeholder="Copiá el mensaje tal cual, por ejemplo:&#10;2 phila&#10;1 nikkei sin tacc&#10;medio california&#10;Dirección: Elordi 345"></textarea>
+        <button class="btn gold" id="cArmar"><i class="bi bi-magic"></i>${cmd.items.length ? 'Sumar al pedido con este texto' : 'Armar comanda con este texto'}</button>
+      </div>
       ${rollsMal ? `<div class="warn" style="margin:6px 0">Los rolls van de 1 entero como mínimo (después de a ½).</div>` : ''}
       ${cmd.tipo === 'delivery' ? `<div class="cmd-env"><span><i class="bi bi-scooter"></i> Envío</span><input id="cEnv" value="${cmd.costo_envio == null ? Number(cache.cfg.envio.costo || 0) : esc(cmd.costo_envio)}" inputmode="numeric"></div>` : ''}
       <div class="field" style="margin:8px 0 0"><input id="cAcl" value="${esc(cmd.aclaraciones)}" placeholder="Aclaración del pedido (opcional)" maxlength="300"></div>
