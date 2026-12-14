@@ -62,28 +62,51 @@ window.rikoPOS = function (ctx) {
     $('#topActions').innerHTML = `
       <button class="top-btn wide" id="otraBtn" title="Guarda esta comanda en 'Falta armar' y empieza una nueva" ${cmd.items.length ? '' : 'disabled'}><i class="bi bi-bookmark-plus"></i>Guardar y empezar otra</button>
       <button class="top-btn wide" id="vaciarBtn" title="Eliminar la comanda que estás armando"><i class="bi bi-trash3"></i>Eliminar</button>`;
-    $('#otraBtn').onclick = async () => { if (await guardarBorrador()) pintarComanda(true); };
-    $('#vaciarBtn').onclick = () => { if (!cmd.items.length && !cmd.borrador_id) return; if (confirmarVaciar()) eliminarEnCurso().then(() => pintarComanda(true)); };
+    $('#otraBtn').onclick = () => { guardarBorrador(); pintarComanda(true); };
+    $('#vaciarBtn').onclick = () => { if (!cmd.items.length && !cmd.borrador_id) return; if (confirmarVaciar()) { eliminarEnCurso(); pintarComanda(true); } };
   }
 
   /* ---------- Comandas a medio armar ("Falta armar") ---------- */
   const enCurso = () => cmd.items.length > 0;
   const resumenCmd = c => { const t = TIPOS[c.tipo] || {}; const quien = [c.mesa ? 'Mesa ' + c.mesa : '', c.nombre].filter(Boolean).join(' · ');
     const n = c.items.reduce((a, l) => a + l.cantidad, 0); return `${t.label || ''}${quien ? ' · ' + quien : ''} · ${fmtCant(n)} producto${n === 1 ? '' : 's'}`; };
-  async function guardarBorrador() {
-    if (!enCurso()) return true;
-    try {
-      const datos = JSON.parse(JSON.stringify(cmd)); delete datos.borrador_id;
-      const r = await api.borradores.guardar(cmd.borrador_id, datos, resumenCmd(cmd), totalCmd());
-      toast(`<i class="bi bi-bookmark-check"></i> Guardada en <b>Pedidos → Falta armar</b> (#B${r.id}).`);
-      cmd = VACIA(); guardarCmd(); await refresh().catch(() => {}); return true;
-    } catch (e) { err(e); return false; }
+  // Guardar y eliminar son instantáneos: la pantalla se limpia al toque y la base se actualiza por detrás.
+  // Si falla (por ejemplo, sin internet), la comanda vuelve a aparecer con un aviso: no se pierde nada.
+  const sacarBorradorCache = id => { cache.borradores = (cache.borradores || []).filter(x => x.id !== id); };
+  const ponerBorradorCache = b => { sacarBorradorCache(b.id); cache.borradores = [b, ...(cache.borradores || [])]; };
+  const repintarSiPedidos = () => { if (state.view === 'pedidos' && !$('#modalBg.show')) render(); };
+  const motivo = e => /fetch|network|internet|timeout/i.test(String(e && e.message || e)) ? 'Revisá la conexión a internet y probá de nuevo.' : mensajeError(e);
+  function recuperarComanda(previa, titulo, e, aviso) {
+    console.error(e); if (aviso && aviso.remove) aviso.remove();
+    if (!enCurso()) {
+      cmd = previa; guardarCmd();
+      if (state.view === 'comanda') { pintarBarraCmd(); pintarComanda(true); }
+      toast(`<b>${titulo}.</b> La comanda volvió a la pantalla para que no se pierda.<br>${esc(motivo(e))}`, 8000);
+    } else {
+      toast(`<b>${titulo}:</b> ${esc(resumenCmd(previa))}.<br>${esc(motivo(e))}`, 10000);
+    }
   }
-  async function eliminarEnCurso() {
-    const id = cmd.borrador_id;
+  function guardarBorrador() {
+    if (!enCurso()) return true;
+    const previa = cmd;
+    const datos = JSON.parse(JSON.stringify(previa)); delete datos.borrador_id;
+    const resumen = resumenCmd(previa), total = totalCmd();
+    if (previa.borrador_id) { const viejo = (cache.borradores || []).find(x => x.id === previa.borrador_id); if (viejo) ponerBorradorCache(Object.assign({}, viejo, { datos, resumen, total, actualizado_at: new Date().toISOString() })); }
     cmd = VACIA(); guardarCmd();
-    if (id) { try { await api.borradores.borrar(id); await refresh(); } catch (e) { err(e); } }
-    toast('Comanda eliminada.', 3000);
+    const aviso = toast(`<i class="bi bi-bookmark-check"></i> Guardada en <b>Pedidos → Falta armar</b>.`, 3000);
+    api.borradores.guardar(previa.borrador_id, datos, resumen, total)
+      .then(r => { ponerBorradorCache(Object.assign({}, r, { total: Number(r.total) })); repintarSiPedidos(); })
+      .catch(e => { if (previa.borrador_id) refresh().then(repintarSiPedidos).catch(() => {}); recuperarComanda(previa, 'No se pudo guardar la comanda', e, aviso); });
+    return true;
+  }
+  function eliminarEnCurso() {
+    const previa = cmd, id = previa.borrador_id, viejo = id && (cache.borradores || []).find(x => x.id === id);
+    cmd = VACIA(); guardarCmd();
+    const aviso = toast('Comanda eliminada.', 2500);
+    if (id) {
+      sacarBorradorCache(id);
+      api.borradores.borrar(id).catch(e => { if (viejo) ponerBorradorCache(viejo); repintarSiPedidos(); recuperarComanda(previa, 'No se pudo eliminar la comanda', e, aviso); });
+    }
   }
   // Antes de ir a otra pantalla con una comanda a medio armar: eliminar o guardar en "Falta armar".
   function preguntarSalida(continuar) {
@@ -93,19 +116,23 @@ window.rikoPOS = function (ctx) {
       `<button class="btn ghost" data-close>Seguir armando</button>
        <button class="btn danger" id="salEli"><i class="bi bi-trash3"></i>Eliminar pedido en preparación</button>
        <button class="btn gold" id="salGua"><i class="bi bi-bookmark-plus"></i>Guardar como pedido que falta armar</button>`);
-    $('#salEli').onclick = async () => { $('#salEli').disabled = true; await eliminarEnCurso(); cerrarYSeguir(continuar); };
-    $('#salGua').onclick = async () => { $('#salGua').disabled = true; if (await guardarBorrador()) cerrarYSeguir(continuar); else $('#salGua').disabled = false; };
+    $('#salEli').onclick = () => { eliminarEnCurso(); cerrarYSeguir(continuar); };
+    $('#salGua').onclick = () => { guardarBorrador(); cerrarYSeguir(continuar); };
   }
   function cerrarYSeguir(continuar) { $('#modalBg').classList.remove('show'); $('#modal').innerHTML = ''; continuar(); }
   async function abrirBorrador(b) {
-    if (enCurso() && cmd.borrador_id !== b.id && !(await guardarBorrador())) return;
+    if (enCurso() && cmd.borrador_id !== b.id) guardarBorrador();
     cmd = Object.assign(VACIA(), b.datos || {}, { borrador_id: b.id }); guardarCmd();
     go('comanda');
   }
   function borrarBorrador(b) {
     openModal('Eliminar pedido sin terminar', `<p>¿Eliminar <b>${esc(b.resumen)}</b> (${money(b.total)})? No se puede deshacer.</p>`,
       `<button class="btn ghost" data-close>Volver</button><button class="btn danger" id="bbOk"><i class="bi bi-trash3"></i>Eliminar</button>`);
-    $('#bbOk').onclick = async () => { $('#bbOk').disabled = true; try { await api.borradores.borrar(b.id); if (cmd.borrador_id === b.id) { cmd = VACIA(); guardarCmd(); } toast('Pedido sin terminar eliminado.'); closeModal(); } catch (e) { err(e); $('#bbOk').disabled = false; } };
+    $('#bbOk').onclick = () => {
+      if (cmd.borrador_id === b.id) { cmd = VACIA(); guardarCmd(); }
+      sacarBorradorCache(b.id); closeModal(); toast('Pedido sin terminar eliminado.', 2500);
+      api.borradores.borrar(b.id).catch(e => { ponerBorradorCache(b); repintarSiPedidos(); err(e); });
+    };
   }
   function tarjetaBorrador(b) {
     const d = b.datos || {}, t = TIPOS[d.tipo] || {};
@@ -248,9 +275,10 @@ window.rikoPOS = function (ctx) {
     guardando = true;
     try {
       const r = await api.pos.crearComanda(payloadCmd(cobro));
-      if (cmd.borrador_id) await api.borradores.borrar(cmd.borrador_id).catch(e => console.warn('No se pudo borrar el borrador', e));
+      const bid = cmd.borrador_id;
+      if (bid) { sacarBorradorCache(bid); api.borradores.borrar(bid).catch(e => console.warn('No se pudo borrar el borrador', e)); }
       toast(`<i class="bi bi-check2-circle"></i> Comanda <b>#${r.numero}</b> ${cobro ? 'cobrada y ' : ''}enviada a cocina · ${money(r.total)}`);
-      cmd = VACIA(); guardarCmd(); await refresh().catch(() => {});
+      cmd = VACIA(); guardarCmd(); refresh().then(repintarSiPedidos).catch(() => {});
       if ($('#modalBg').classList.contains('show')) closeModal();
       if (state.view === 'comanda') pintarComanda(true);
       return true;
